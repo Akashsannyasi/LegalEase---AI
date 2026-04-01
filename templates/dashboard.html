@@ -1,0 +1,1842 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LegalEase AI — Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Outfit:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<style>
+/* ══════════════════════════════════════
+   TOKENS
+══════════════════════════════════════ */
+:root{
+  --bg:#f5f2eb; --bg2:#edeae0; --bg3:#e5e0d5;
+  --ink:#12100e; --ink2:#2a2825; --ink3:#3d3a36;
+  --muted:#7a7267; --border:rgba(18,16,14,0.1);
+  --gold:#b8873f; --gold-lt:#e8c87a; --gold-dim:rgba(184,135,63,0.1);
+  --red:#c0392b; --red-dim:rgba(192,57,43,0.08);
+  --green:#2d6a4f; --green-dim:rgba(45,106,79,0.08);
+  --amber:#d97706;
+  --card:#ffffff;
+  --sidebar-w:260px;
+  --topbar-h:64px;
+}
+
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{font-family:'Outfit',sans-serif;background:var(--bg2);color:var(--ink);overflow:hidden;cursor:none;height:100vh}
+
+/* ── Cursor ── */
+#cur{position:fixed;width:8px;height:8px;background:var(--gold);border-radius:50%;pointer-events:none;z-index:99999;transform:translate(-50%,-50%);transition:transform .15s}
+#cur-r{position:fixed;width:28px;height:28px;border:1.5px solid rgba(184,135,63,0.4);border-radius:50%;pointer-events:none;z-index:99998;transform:translate(-50%,-50%);transition:width .25s,height .25s,opacity .25s}
+body.ch #cur{transform:translate(-50%,-50%) scale(2.5);background:transparent;border:1px solid var(--gold)}
+body.ch #cur-r{width:0;height:0;opacity:0}
+
+/* ══════════════════════════════════════
+   APP SHELL
+══════════════════════════════════════ */
+.app{display:flex;height:100vh;overflow:hidden}
+
+/* ══════════════════════════════════════
+   SIDEBAR
+══════════════════════════════════════ */
+.sidebar{
+  width:var(--sidebar-w);
+  background:var(--ink);
+  display:flex;flex-direction:column;
+  flex-shrink:0;
+  position:relative;z-index:100;
+  overflow:hidden;
+  transition:width .3s cubic-bezier(.4,0,.2,1);
+}
+.sidebar.collapsed{width:68px}
+
+/* Sidebar grid bg */
+.sb-grid{
+  position:absolute;inset:0;pointer-events:none;
+  background-image:linear-gradient(rgba(184,135,63,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(184,135,63,.04) 1px,transparent 1px);
+  background-size:32px 32px;
+}
+
+.sb-top{
+  padding:20px 16px 16px;
+  border-bottom:1px solid rgba(255,255,255,.06);
+  display:flex;align-items:center;gap:10px;
+  position:relative;z-index:1;
+}
+.sb-logo-mark{
+  width:36px;height:36px;background:var(--gold);border-radius:6px;
+  display:flex;align-items:center;justify-content:center;
+  font-family:'JetBrains Mono',monospace;font-size:.72rem;color:var(--ink);
+  font-weight:500;flex-shrink:0;
+}
+.sb-logo-name{
+  font-family:'Libre Baskerville',serif;font-size:1rem;
+  font-weight:700;color:#f5f2eb;white-space:nowrap;
+  transition:opacity .2s;
+}
+.sb-logo-name sup{font-size:.45rem;color:var(--gold);font-family:'Outfit',sans-serif;letter-spacing:1px}
+.sidebar.collapsed .sb-logo-name{opacity:0;pointer-events:none}
+
+.sb-toggle{
+  margin-left:auto;width:26px;height:26px;
+  background:rgba(255,255,255,.06);border:none;
+  border-radius:4px;color:rgba(255,255,255,.4);
+  display:flex;align-items:center;justify-content:center;
+  font-size:.7rem;cursor:none;transition:all .2s;flex-shrink:0;
+}
+.sb-toggle:hover{background:rgba(255,255,255,.1);color:#f5f2eb}
+
+/* User card */
+.sb-user{
+  padding:16px;
+  border-bottom:1px solid rgba(255,255,255,.06);
+  position:relative;z-index:1;
+}
+.sb-user-inner{
+  display:flex;align-items:center;gap:10px;
+  padding:10px 12px;
+  background:rgba(255,255,255,.04);
+  border:1px solid rgba(255,255,255,.06);
+  border-radius:8px;cursor:none;
+  transition:background .2s;
+  overflow:hidden;
+}
+.sb-user-inner:hover{background:rgba(255,255,255,.07)}
+.sb-avatar{
+  width:32px;height:32px;border-radius:50%;
+  background:var(--gold-dim);border:2px solid rgba(184,135,63,.3);
+  display:flex;align-items:center;justify-content:center;
+  font-size:.72rem;font-weight:700;color:var(--gold);
+  flex-shrink:0;overflow:hidden;position:relative;
+}
+.sb-avatar img{width:100%;height:100%;object-fit:cover;border-radius:50%}
+.sb-user-info{flex:1;min-width:0;transition:opacity .2s}
+.sb-user-name{font-size:.82rem;font-weight:700;color:#f5f2eb;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sb-user-plan{font-size:.62rem;color:rgba(245,242,235,.35);margin-top:1px;display:flex;align-items:center;gap:4px}
+.sb-user-plan i{color:var(--gold);font-size:.55rem}
+.sidebar.collapsed .sb-user-info{opacity:0;width:0}
+
+/* Nav */
+.sb-nav{flex:1;padding:12px 10px;overflow-y:auto;position:relative;z-index:1}
+.sb-nav::-webkit-scrollbar{width:3px}
+.sb-nav::-webkit-scrollbar-track{background:transparent}
+.sb-nav::-webkit-scrollbar-thumb{background:rgba(255,255,255,.1);border-radius:2px}
+
+.sb-section-label{
+  font-size:.55rem;font-weight:700;letter-spacing:2px;
+  text-transform:uppercase;color:rgba(255,255,255,.2);
+  padding:14px 8px 6px;white-space:nowrap;overflow:hidden;
+  transition:opacity .2s;
+}
+.sidebar.collapsed .sb-section-label{opacity:0}
+
+.sb-item{
+  display:flex;align-items:center;gap:10px;
+  padding:10px 10px;border-radius:6px;
+  cursor:none;transition:all .2s;
+  color:rgba(245,242,235,.45);
+  margin-bottom:2px;overflow:hidden;white-space:nowrap;
+  text-decoration:none;
+}
+.sb-item:hover{background:rgba(255,255,255,.06);color:#f5f2eb}
+.sb-item.active{background:rgba(184,135,63,.12);color:var(--gold);border:1px solid rgba(184,135,63,.15)}
+.sb-item i{font-size:.88rem;width:20px;text-align:center;flex-shrink:0}
+.sb-item-label{font-size:.82rem;font-weight:600;transition:opacity .2s}
+.sidebar.collapsed .sb-item-label{opacity:0}
+.sb-badge{
+  margin-left:auto;background:var(--gold);color:var(--ink);
+  font-size:.58rem;font-weight:700;padding:2px 7px;border-radius:20px;
+  transition:opacity .2s;flex-shrink:0;
+}
+.sidebar.collapsed .sb-badge{opacity:0}
+
+/* Storage bar */
+.sb-storage{
+  padding:14px 16px;
+  border-top:1px solid rgba(255,255,255,.06);
+  position:relative;z-index:1;
+  transition:opacity .2s;
+}
+.sidebar.collapsed .sb-storage{opacity:0;pointer-events:none}
+.sb-storage-label{font-size:.62rem;color:rgba(245,242,235,.3);margin-bottom:6px;display:flex;justify-content:space-between}
+.sb-storage-bar{height:3px;background:rgba(255,255,255,.08);border-radius:2px;overflow:hidden}
+.sb-storage-fill{height:100%;width:33%;background:linear-gradient(90deg,var(--green),var(--gold));border-radius:2px}
+.sb-storage-txt{font-size:.6rem;color:rgba(245,242,235,.25);margin-top:5px}
+
+/* ══════════════════════════════════════
+   MAIN AREA
+══════════════════════════════════════ */
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden;min-width:0}
+
+/* ── Topbar ── */
+.topbar{
+  height:var(--topbar-h);
+  background:var(--card);
+  border-bottom:1px solid var(--border);
+  display:flex;align-items:center;
+  padding:0 28px;gap:16px;
+  flex-shrink:0;
+}
+.topbar-title{
+  font-family:'Libre Baskerville',serif;
+  font-size:1.05rem;font-weight:700;letter-spacing:-.3px;
+}
+.topbar-breadcrumb{font-size:.72rem;color:var(--muted);margin-left:4px}
+.topbar-breadcrumb span{color:var(--gold)}
+
+.topbar-right{margin-left:auto;display:flex;align-items:center;gap:12px}
+
+.search-bar{
+  display:flex;align-items:center;gap:8px;
+  background:var(--bg2);border:1.5px solid var(--border);
+  border-radius:6px;padding:8px 14px;
+  font-size:.8rem;color:var(--muted);
+  transition:all .2s;
+}
+.search-bar:focus-within{border-color:var(--gold);background:var(--card)}
+.search-bar input{
+  background:none;border:none;outline:none;
+  font-family:'Outfit',sans-serif;font-size:.82rem;
+  color:var(--ink);width:180px;
+}
+.search-bar input::placeholder{color:var(--muted)}
+
+.tb-btn{
+  width:36px;height:36px;border:1.5px solid var(--border);
+  background:var(--card);border-radius:6px;
+  display:flex;align-items:center;justify-content:center;
+  color:var(--muted);font-size:.82rem;cursor:none;
+  transition:all .2s;position:relative;
+}
+.tb-btn:hover{border-color:var(--gold);color:var(--gold);background:var(--gold-dim)}
+.tb-notif-dot{
+  position:absolute;top:6px;right:6px;
+  width:6px;height:6px;background:var(--red);border-radius:50%;
+  border:1.5px solid var(--card);
+}
+
+.tb-profile{
+  display:flex;align-items:center;gap:8px;
+  padding:6px 10px 6px 6px;
+  border:1.5px solid var(--border);
+  border-radius:8px;background:var(--card);
+  cursor:none;transition:all .2s;
+}
+.tb-profile:hover{border-color:var(--gold);background:var(--gold-dim)}
+.tb-av{
+  width:30px;height:30px;border-radius:50%;
+  background:var(--gold-dim);border:1.5px solid rgba(184,135,63,.3);
+  display:flex;align-items:center;justify-content:center;
+  font-size:.68rem;font-weight:700;color:var(--gold);
+  overflow:hidden;flex-shrink:0;
+}
+.tb-av img{width:100%;height:100%;object-fit:cover;border-radius:50%}
+.tb-name{font-size:.78rem;font-weight:600;color:var(--ink2)}
+.tb-chevron{font-size:.6rem;color:var(--muted)}
+
+/* ── Content ── */
+.content{flex:1;overflow-y:auto;padding:28px;background:var(--bg2)}
+.content::-webkit-scrollbar{width:5px}
+.content::-webkit-scrollbar-track{background:transparent}
+.content::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px}
+
+/* ══════════════════════════════════════
+   VIEWS
+══════════════════════════════════════ */
+.view{display:none}
+.view.active{display:block}
+
+/* ── Welcome strip ── */
+.welcome-strip{
+  background:var(--ink);border-radius:12px;
+  padding:28px 32px;margin-bottom:24px;
+  position:relative;overflow:hidden;
+}
+.ws-grid{position:absolute;inset:0;background-image:linear-gradient(rgba(184,135,63,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(184,135,63,.04) 1px,transparent 1px);background-size:32px 32px}
+.ws-orb{position:absolute;width:300px;height:300px;border-radius:50%;background:radial-gradient(circle,rgba(184,135,63,.08) 0%,transparent 70%);right:-80px;top:-80px;pointer-events:none}
+.ws-inner{position:relative;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:20px}
+.ws-left h2{font-family:'Libre Baskerville',serif;font-size:1.4rem;font-weight:700;color:#f5f2eb;margin-bottom:6px}
+.ws-left h2 em{font-style:italic;color:var(--gold)}
+.ws-left p{font-size:.82rem;color:rgba(245,242,235,.45);line-height:1.6}
+.ws-right{display:flex;gap:10px;flex-shrink:0}
+.btn-ws{
+  padding:10px 20px;border-radius:6px;font-family:'Outfit',sans-serif;
+  font-size:.8rem;font-weight:700;cursor:none;transition:all .2s;
+  display:flex;align-items:center;gap:8px;
+}
+.btn-ws-gold{background:var(--gold);color:var(--ink);border:none}
+.btn-ws-gold:hover{background:var(--gold-lt)}
+.btn-ws-outline{background:rgba(255,255,255,.06);color:#f5f2eb;border:1px solid rgba(255,255,255,.1)}
+.btn-ws-outline:hover{background:rgba(255,255,255,.1)}
+
+/* ── Stats cards ── */
+.stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:24px}
+.stat-card{
+  background:var(--card);border:1px solid var(--border);
+  border-radius:10px;padding:20px;
+  transition:all .25s;position:relative;overflow:hidden;
+}
+.stat-card:hover{transform:translateY(-2px);box-shadow:0 8px 30px rgba(18,16,14,.08)}
+.stat-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:transparent;transition:background .3s}
+.stat-card:hover::before{background:var(--gold)}
+.sc-top-row{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:14px}
+.sc-icon{width:38px;height:38px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:.88rem}
+.sc-trend{font-size:.65rem;font-weight:700;padding:3px 8px;border-radius:20px}
+.sc-up{background:var(--green-dim);color:var(--green)}
+.sc-down{background:var(--red-dim);color:var(--red)}
+.sc-num{font-family:'Libre Baskerville',serif;font-size:1.8rem;font-weight:700;line-height:1;margin-bottom:4px}
+.sc-label{font-size:.72rem;color:var(--muted);font-weight:500}
+
+/* ── Grid layout ── */
+.dash-grid{display:grid;grid-template-columns:1fr 340px;gap:20px}
+
+/* ── Section header ── */
+.sec-hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.sec-hd-title{font-size:.88rem;font-weight:700;letter-spacing:-.2px}
+.sec-hd-action{font-size:.75rem;color:var(--gold);cursor:none;font-weight:600;background:none;border:none;display:flex;align-items:center;gap:5px}
+.sec-hd-action:hover{opacity:.8}
+
+/* ── Upload card ── */
+.upload-card{
+  background:var(--card);border:1px solid var(--border);
+  border-radius:12px;padding:24px;margin-bottom:20px;
+}
+
+.upload-zone{
+  border:2px dashed var(--border);border-radius:10px;
+  padding:40px 24px;text-align:center;
+  transition:all .25s;cursor:none;position:relative;
+  background:var(--bg);
+}
+.upload-zone:hover,.upload-zone.drag{
+  border-color:var(--gold);background:var(--gold-dim);
+}
+.upload-zone.drag{transform:scale(1.01)}
+.uz-icon{font-size:2rem;color:var(--muted);margin-bottom:14px;transition:color .25s}
+.upload-zone:hover .uz-icon{color:var(--gold)}
+.uz-title{font-size:.92rem;font-weight:700;margin-bottom:6px}
+.uz-sub{font-size:.75rem;color:var(--muted);line-height:1.6}
+.uz-sub strong{color:var(--gold)}
+
+.upload-options{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap;justify-content:center}
+.btn-upload-opt{
+  padding:9px 18px;border-radius:6px;
+  font-family:'Outfit',sans-serif;font-size:.78rem;font-weight:600;
+  cursor:none;transition:all .2s;display:flex;align-items:center;gap:7px;
+}
+.btn-file{background:var(--ink);color:var(--bg);border:none}
+.btn-file:hover{background:var(--gold);color:var(--ink)}
+.btn-camera{background:var(--card);color:var(--ink2);border:1.5px solid var(--border)}
+.btn-camera:hover{border-color:var(--ink);background:var(--bg2)}
+.btn-paste{background:var(--card);color:var(--ink2);border:1.5px solid var(--border)}
+.btn-paste:hover{border-color:var(--ink);background:var(--bg2)}
+
+/* text area */
+.paste-area-wrap{margin-top:18px;display:none}
+.paste-area-wrap.show{display:block}
+#pasteText{
+  width:100%;height:140px;
+  background:var(--bg);border:1.5px solid var(--border);
+  border-radius:8px;padding:14px 16px;
+  font-family:'Outfit',sans-serif;font-size:.85rem;
+  color:var(--ink);resize:none;outline:none;
+  transition:border-color .2s;
+}
+#pasteText:focus{border-color:var(--gold)}
+#pasteText::placeholder{color:#ccc}
+.paste-actions{display:flex;gap:10px;margin-top:10px;justify-content:flex-end}
+
+/* ── Recent docs ── */
+.doc-list{display:flex;flex-direction:column;gap:10px}
+.doc-item{
+  background:var(--card);border:1px solid var(--border);
+  border-radius:8px;padding:14px 16px;
+  display:flex;align-items:center;gap:14px;
+  cursor:none;transition:all .2s;
+}
+.doc-item:hover{border-color:var(--gold);transform:translateX(3px);box-shadow:0 4px 16px rgba(18,16,14,.06)}
+.doc-item-icon{
+  width:38px;height:38px;border-radius:8px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:.85rem;flex-shrink:0;
+}
+.di-pdf{background:var(--red-dim);color:var(--red)}
+.di-doc{background:rgba(37,99,235,.08);color:#2563eb}
+.di-txt{background:var(--green-dim);color:var(--green)}
+.doc-item-info{flex:1;min-width:0}
+.di-name{font-size:.85rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:3px}
+.di-meta{font-size:.68rem;color:var(--muted);display:flex;align-items:center;gap:8px}
+.di-meta span::after{content:'·';margin-left:8px;opacity:.5}
+.di-meta span:last-child::after{display:none}
+.di-risk{
+  font-size:.6rem;font-weight:700;letter-spacing:.8px;
+  text-transform:uppercase;padding:3px 8px;border-radius:3px;flex-shrink:0;
+}
+.risk-low{background:var(--green-dim);color:var(--green);border:1px solid rgba(45,106,79,.15)}
+.risk-med{background:rgba(217,119,6,.08);color:var(--amber);border:1px solid rgba(217,119,6,.15)}
+.risk-high{background:var(--red-dim);color:var(--red);border:1px solid rgba(192,57,43,.15)}
+.doc-item-actions{display:flex;gap:6px;flex-shrink:0}
+.dia-btn{
+  width:28px;height:28px;border-radius:5px;
+  background:var(--bg2);border:1px solid var(--border);
+  display:flex;align-items:center;justify-content:center;
+  font-size:.68rem;color:var(--muted);cursor:none;
+  transition:all .2s;
+}
+.dia-btn:hover{background:var(--gold-dim);border-color:var(--gold);color:var(--gold)}
+.dia-btn.danger:hover{background:var(--red-dim);border-color:rgba(192,57,43,.2);color:var(--red)}
+
+/* ── Right sidebar widgets ── */
+.widget{
+  background:var(--card);border:1px solid var(--border);
+  border-radius:12px;padding:20px;margin-bottom:16px;
+}
+
+/* Usage meter */
+.usage-ring-wrap{display:flex;align-items:center;gap:16px;margin:16px 0}
+.usage-ring{position:relative;width:72px;height:72px;flex-shrink:0}
+.usage-ring svg{transform:rotate(-90deg)}
+.usage-ring-label{
+  position:absolute;inset:0;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;
+}
+.url-num{font-family:'Libre Baskerville',serif;font-size:1rem;font-weight:700;line-height:1}
+.url-sub{font-size:.5rem;color:var(--muted);margin-top:1px}
+.usage-info .ui-title{font-size:.88rem;font-weight:700;margin-bottom:4px}
+.usage-info .ui-sub{font-size:.72rem;color:var(--muted);line-height:1.6}
+.usage-upgrade{
+  width:100%;padding:10px;background:var(--ink);color:var(--bg);
+  font-family:'Outfit',sans-serif;font-size:.78rem;font-weight:700;
+  border:none;border-radius:6px;cursor:none;
+  display:flex;align-items:center;justify-content:center;gap:7px;
+  transition:all .2s;margin-top:4px;
+}
+.usage-upgrade:hover{background:var(--gold);color:var(--ink)}
+
+/* Quick actions */
+.quick-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.qa-btn{
+  padding:14px 12px;border-radius:8px;
+  border:1.5px solid var(--border);background:var(--bg);
+  cursor:none;text-align:center;transition:all .2s;
+}
+.qa-btn:hover{border-color:var(--gold);background:var(--gold-dim);transform:translateY(-2px)}
+.qa-icon{font-size:1.1rem;margin-bottom:6px;display:block}
+.qa-label{font-size:.72rem;font-weight:600;color:var(--ink2)}
+
+/* Activity feed */
+.activity-feed{display:flex;flex-direction:column;gap:0}
+.af-item{
+  display:flex;gap:12px;align-items:flex-start;
+  padding:12px 0;border-bottom:1px solid var(--border);
+}
+.af-item:last-child{border-bottom:none;padding-bottom:0}
+.af-dot{
+  width:28px;height:28px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-size:.6rem;flex-shrink:0;margin-top:1px;
+}
+.af-info .af-text{font-size:.78rem;font-weight:500;line-height:1.45;margin-bottom:2px}
+.af-info .af-time{font-size:.65rem;color:var(--muted)}
+
+/* ══════════════════════════════════════
+   FOLDERS VIEW
+══════════════════════════════════════ */
+.folders-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:14px;margin-bottom:24px}
+.folder-card{
+  background:var(--card);border:1px solid var(--border);
+  border-radius:10px;padding:20px 16px;
+  cursor:none;transition:all .25s;text-align:center;
+  position:relative;
+}
+.folder-card:hover{border-color:var(--gold);transform:translateY(-3px);box-shadow:0 10px 30px rgba(18,16,14,.08)}
+.folder-card.new-folder{border-style:dashed;background:transparent}
+.folder-card.new-folder:hover{background:var(--gold-dim)}
+.fc-icon{font-size:2rem;margin-bottom:10px;display:block}
+.fc-name{font-size:.85rem;font-weight:700;margin-bottom:4px}
+.fc-count{font-size:.68rem;color:var(--muted)}
+.fc-menu{
+  position:absolute;top:10px;right:10px;
+  width:24px;height:24px;border-radius:4px;
+  background:none;border:none;color:var(--muted);
+  font-size:.65rem;cursor:none;opacity:0;
+  transition:opacity .2s;
+  display:flex;align-items:center;justify-content:center;
+}
+.folder-card:hover .fc-menu{opacity:1}
+.fc-menu:hover{color:var(--gold)}
+
+/* ══════════════════════════════════════
+   PROFILE VIEW
+══════════════════════════════════════ */
+.profile-grid{display:grid;grid-template-columns:300px 1fr;gap:24px}
+.profile-card{
+  background:var(--card);border:1px solid var(--border);
+  border-radius:12px;overflow:hidden;
+}
+.pc-cover{height:100px;background:linear-gradient(135deg,var(--ink) 0%,#1a2a1a 100%);position:relative}
+.pc-cover-grid{position:absolute;inset:0;background-image:linear-gradient(rgba(184,135,63,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(184,135,63,.05) 1px,transparent 1px);background-size:24px 24px}
+.pc-body{padding:0 24px 24px;text-align:center}
+.pc-avatar-wrap{
+  width:72px;height:72px;border-radius:50%;
+  border:3px solid var(--card);
+  background:var(--gold-dim);
+  display:flex;align-items:center;justify-content:center;
+  font-size:1.4rem;font-weight:700;color:var(--gold);
+  margin:-36px auto 12px;overflow:hidden;cursor:none;
+  position:relative;transition:all .2s;
+}
+.pc-avatar-wrap:hover .pc-av-overlay{opacity:1}
+.pc-av-overlay{
+  position:absolute;inset:0;background:rgba(18,16,14,.5);
+  border-radius:50%;display:flex;align-items:center;justify-content:center;
+  opacity:0;transition:opacity .2s;font-size:.7rem;color:#fff;
+}
+.pc-avatar-wrap img{width:100%;height:100%;object-fit:cover}
+.pc-name{font-family:'Libre Baskerville',serif;font-size:1.05rem;font-weight:700;margin-bottom:3px}
+.pc-email{font-size:.75rem;color:var(--muted);margin-bottom:16px}
+.pc-badges{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
+.pc-badge{
+  font-size:.6rem;font-weight:700;letter-spacing:.8px;text-transform:uppercase;
+  padding:3px 10px;border-radius:20px;
+}
+.badge-free{background:var(--green-dim);color:var(--green);border:1px solid rgba(45,106,79,.15)}
+.badge-verified{background:rgba(37,99,235,.08);color:#2563eb;border:1px solid rgba(37,99,235,.15)}
+.badge-new{background:var(--gold-dim);color:var(--gold);border:1px solid rgba(184,135,63,.2)}
+
+.pc-stats{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--border);margin-top:20px;border-radius:6px;overflow:hidden}
+.pc-stat-item{background:var(--card);padding:12px;text-align:center}
+.pc-stat-num{font-family:'Libre Baskerville',serif;font-size:1.2rem;font-weight:700}
+.pc-stat-label{font-size:.62rem;color:var(--muted);margin-top:2px}
+
+.profile-settings{background:var(--card);border:1px solid var(--border);border-radius:12px;overflow:hidden}
+.ps-section{padding:24px;border-bottom:1px solid var(--border)}
+.ps-section:last-child{border-bottom:none}
+.ps-title{font-size:.8rem;font-weight:700;letter-spacing:.3px;margin-bottom:18px;display:flex;align-items:center;gap:8px;color:var(--ink2)}
+.ps-title i{color:var(--gold);font-size:.78rem}
+
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
+.form-field{display:flex;flex-direction:column;gap:5px}
+.form-field label{font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--muted)}
+.form-field input,.form-field select{
+  padding:10px 12px;background:var(--bg);
+  border:1.5px solid var(--border);border-radius:6px;
+  font-family:'Outfit',sans-serif;font-size:.85rem;color:var(--ink);
+  outline:none;transition:border-color .2s;
+}
+.form-field input:focus,.form-field select:focus{border-color:var(--gold)}
+
+.btn-save{
+  padding:10px 24px;background:var(--ink);color:var(--bg);
+  font-family:'Outfit',sans-serif;font-size:.8rem;font-weight:700;
+  border:none;border-radius:6px;cursor:none;transition:all .2s;
+  display:inline-flex;align-items:center;gap:7px;
+}
+.btn-save:hover{background:var(--gold);color:var(--ink)}
+
+.danger-zone{padding:20px 24px;background:rgba(192,57,43,.02)}
+.dz-item{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 0;border-bottom:1px solid rgba(192,57,43,.06)}
+.dz-item:last-child{border-bottom:none;padding-bottom:0}
+.dz-info strong{font-size:.85rem;font-weight:700;color:var(--red);display:block;margin-bottom:3px}
+.dz-info span{font-size:.72rem;color:var(--muted)}
+.btn-danger{
+  padding:9px 18px;background:var(--red-dim);color:var(--red);
+  border:1px solid rgba(192,57,43,.2);border-radius:6px;
+  font-family:'Outfit',sans-serif;font-size:.75rem;font-weight:700;
+  cursor:none;transition:all .2s;white-space:nowrap;flex-shrink:0;
+}
+.btn-danger:hover{background:var(--red);color:#fff}
+
+/* ══════════════════════════════════════
+   CAMERA MODAL
+══════════════════════════════════════ */
+.modal-overlay{
+  position:fixed;inset:0;background:rgba(18,16,14,.7);
+  z-index:1000;display:none;align-items:center;justify-content:center;
+  backdrop-filter:blur(4px);
+}
+.modal-overlay.open{display:flex}
+.modal{
+  background:var(--card);border-radius:16px;
+  width:90%;max-width:560px;overflow:hidden;
+  box-shadow:0 40px 100px rgba(18,16,14,.3);
+  animation:modalIn .3s cubic-bezier(.175,.885,.32,1.275) forwards;
+}
+@keyframes modalIn{from{transform:scale(.9);opacity:0}to{transform:scale(1);opacity:1}}
+.modal-head{
+  padding:20px 24px;border-bottom:1px solid var(--border);
+  display:flex;align-items:center;gap:12px;
+}
+.modal-head-icon{width:36px;height:36px;border-radius:8px;background:var(--gold-dim);border:1px solid rgba(184,135,63,.2);display:flex;align-items:center;justify-content:center;color:var(--gold);font-size:.88rem}
+.modal-title{font-size:.95rem;font-weight:700}
+.modal-close{margin-left:auto;width:30px;height:30px;border-radius:6px;background:var(--bg2);border:none;color:var(--muted);font-size:.72rem;cursor:none;display:flex;align-items:center;justify-content:center;transition:all .2s}
+.modal-close:hover{background:var(--red-dim);color:var(--red)}
+.modal-body{padding:24px}
+.modal-foot{padding:16px 24px;border-top:1px solid var(--border);display:flex;gap:10px;justify-content:flex-end}
+.btn-modal-sec{padding:10px 20px;background:var(--bg2);color:var(--ink2);border:1.5px solid var(--border);border-radius:6px;font-family:'Outfit',sans-serif;font-size:.8rem;font-weight:600;cursor:none;transition:all .2s}
+.btn-modal-sec:hover{border-color:var(--ink)}
+.btn-modal-pri{padding:10px 24px;background:var(--ink);color:var(--bg);border:none;border-radius:6px;font-family:'Outfit',sans-serif;font-size:.8rem;font-weight:700;cursor:none;transition:all .2s;display:flex;align-items:center;gap:7px}
+.btn-modal-pri:hover{background:var(--gold);color:var(--ink)}
+
+/* Camera */
+#cameraFeed{width:100%;border-radius:8px;background:#000;display:block;max-height:300px;object-fit:cover}
+.camera-controls{display:flex;gap:10px;margin-top:14px;justify-content:center}
+.btn-capture{
+  width:56px;height:56px;border-radius:50%;
+  background:var(--red);border:3px solid var(--card);
+  box-shadow:0 0 0 3px var(--red);
+  cursor:none;transition:transform .15s;
+  display:flex;align-items:center;justify-content:center;
+  color:#fff;font-size:1rem;
+}
+.btn-capture:hover{transform:scale(1.08)}
+.canvas-preview{display:none;width:100%;border-radius:8px;max-height:300px;object-fit:contain}
+
+/* ══════════════════════════════════════
+   EXIT SAVE POPUP
+══════════════════════════════════════ */
+.exit-popup{
+  position:fixed;inset:0;background:rgba(18,16,14,.75);
+  z-index:2000;display:none;align-items:center;justify-content:center;
+  backdrop-filter:blur(6px);
+}
+.exit-popup.open{display:flex}
+.exit-box{
+  background:var(--card);border-radius:16px;
+  width:90%;max-width:420px;overflow:hidden;
+  box-shadow:0 50px 120px rgba(18,16,14,.4);
+  animation:modalIn .3s cubic-bezier(.175,.885,.32,1.275) forwards;
+}
+.exit-head{padding:24px;text-align:center;border-bottom:1px solid var(--border)}
+.exit-icon{width:56px;height:56px;border-radius:50%;background:rgba(217,119,6,.1);border:2px solid rgba(217,119,6,.2);display:flex;align-items:center;justify-content:center;font-size:1.3rem;color:var(--amber);margin:0 auto 14px}
+.exit-title{font-family:'Libre Baskerville',serif;font-size:1.15rem;font-weight:700;margin-bottom:6px}
+.exit-sub{font-size:.8rem;color:var(--muted);line-height:1.6}
+.exit-body{padding:20px 24px}
+.exit-doc-preview{
+  background:var(--bg2);border:1px solid var(--border);
+  border-radius:8px;padding:14px 16px;
+  display:flex;align-items:center;gap:12px;margin-bottom:16px;
+}
+.edp-icon{width:36px;height:36px;border-radius:7px;background:var(--red-dim);color:var(--red);display:flex;align-items:center;justify-content:center;font-size:.85rem;flex-shrink:0}
+.edp-name{font-size:.85rem;font-weight:600}
+.edp-size{font-size:.68rem;color:var(--muted);margin-top:2px}
+
+/* Folder select in exit popup */
+.folder-select-label{font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);margin-bottom:8px;display:block}
+.folder-options{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:16px}
+.fo-item{
+  padding:10px 12px;border-radius:6px;
+  border:1.5px solid var(--border);background:var(--bg);
+  cursor:none;transition:all .2s;display:flex;align-items:center;gap:8px;
+  font-size:.78rem;font-weight:500;color:var(--ink2);
+}
+.fo-item:hover,.fo-item.selected{border-color:var(--gold);background:var(--gold-dim);color:var(--gold)}
+.fo-item i{font-size:.85rem}
+.fo-item.new-fo{border-style:dashed}
+.exit-foot{padding:16px 24px;border-top:1px solid var(--border);display:flex;gap:10px}
+.btn-exit-discard{flex:1;padding:12px;background:var(--bg2);color:var(--muted);border:1.5px solid var(--border);border-radius:6px;font-family:'Outfit',sans-serif;font-size:.8rem;font-weight:600;cursor:none;transition:all .2s}
+.btn-exit-discard:hover{border-color:var(--red);color:var(--red);background:var(--red-dim)}
+.btn-exit-save{flex:2;padding:12px;background:var(--ink);color:var(--bg);border:none;border-radius:6px;font-family:'Outfit',sans-serif;font-size:.8rem;font-weight:700;cursor:none;transition:all .2s;display:flex;align-items:center;justify-content:center;gap:7px}
+.btn-exit-save:hover{background:var(--gold);color:var(--ink)}
+
+/* ══════════════════════════════════════
+   NOTIFICATIONS DROPDOWN
+══════════════════════════════════════ */
+.notif-dropdown{
+  position:absolute;top:calc(var(--topbar-h) + 4px);right:70px;
+  width:320px;background:var(--card);
+  border:1px solid var(--border);border-radius:12px;
+  box-shadow:0 20px 60px rgba(18,16,14,.15);
+  z-index:500;display:none;overflow:hidden;
+}
+.notif-dropdown.open{display:block;animation:modalIn .2s ease forwards}
+.nd-head{padding:16px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.nd-title{font-size:.85rem;font-weight:700}
+.nd-clear{font-size:.72rem;color:var(--gold);cursor:none;background:none;border:none;font-family:'Outfit',sans-serif;font-weight:600}
+.notif-list{max-height:280px;overflow-y:auto}
+.ni{display:flex;gap:12px;padding:14px 18px;border-bottom:1px solid var(--border);cursor:none;transition:background .2s}
+.ni:hover{background:var(--bg2)}
+.ni:last-child{border-bottom:none}
+.ni-dot{width:8px;height:8px;border-radius:50%;background:var(--gold);flex-shrink:0;margin-top:5px}
+.ni-dot.read{background:var(--border)}
+.ni-text{font-size:.78rem;line-height:1.55;color:var(--ink2)}
+.ni-time{font-size:.65rem;color:var(--muted);margin-top:3px}
+
+/* Profile dropdown */
+.profile-dropdown{
+  position:absolute;top:calc(var(--topbar-h) + 4px);right:20px;
+  width:220px;background:var(--card);
+  border:1px solid var(--border);border-radius:12px;
+  box-shadow:0 20px 60px rgba(18,16,14,.15);
+  z-index:500;display:none;overflow:hidden;
+}
+.profile-dropdown.open{display:block;animation:modalIn .2s ease forwards}
+.pd-user{padding:16px;border-bottom:1px solid var(--border)}
+.pd-name{font-size:.88rem;font-weight:700}
+.pd-email{font-size:.7rem;color:var(--muted);margin-top:2px}
+.pd-menu{padding:8px}
+.pd-item{
+  display:flex;align-items:center;gap:10px;
+  padding:10px 12px;border-radius:6px;
+  font-size:.82rem;font-weight:500;color:var(--ink2);
+  cursor:none;transition:all .2s;
+}
+.pd-item:hover{background:var(--bg2);color:var(--gold)}
+.pd-item i{font-size:.78rem;width:16px;text-align:center;color:var(--muted)}
+.pd-item:hover i{color:var(--gold)}
+.pd-divider{height:1px;background:var(--border);margin:4px 8px}
+.pd-item.logout-item:hover{background:var(--red-dim);color:var(--red)}
+.pd-item.logout-item:hover i{color:var(--red)}
+
+/* ══════════════════════════════════════
+   ANALYSIS RESULT PANEL
+══════════════════════════════════════ */
+.result-panel{
+  background:var(--card);border:1px solid var(--border);
+  border-radius:12px;padding:24px;margin-top:16px;
+  display:none;
+}
+.result-panel.show{display:block;animation:fdin .4s ease forwards}
+@keyframes fdin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+.rp-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;flex-wrap:wrap;gap:12px}
+.rp-title{font-size:.95rem;font-weight:700}
+.rp-actions{display:flex;gap:8px}
+.btn-rp{padding:8px 14px;border-radius:5px;font-family:'Outfit',sans-serif;font-size:.75rem;font-weight:600;cursor:none;transition:all .2s;display:flex;align-items:center;gap:6px}
+.btn-rp-save{background:var(--ink);color:var(--bg);border:none}
+.btn-rp-save:hover{background:var(--gold);color:var(--ink)}
+.btn-rp-export{background:var(--bg2);color:var(--ink2);border:1.5px solid var(--border)}
+.btn-rp-export:hover{border-color:var(--ink)}
+
+.risk-banner{
+  padding:14px 18px;border-radius:8px;
+  display:flex;align-items:center;gap:14px;
+  margin-bottom:18px;
+}
+.rb-low{background:var(--green-dim);border:1px solid rgba(45,106,79,.15)}
+.rb-med{background:rgba(217,119,6,.06);border:1px solid rgba(217,119,6,.15)}
+.rb-high{background:var(--red-dim);border:1px solid rgba(192,57,43,.15)}
+.rb-icon{font-size:1.1rem}
+.rb-low .rb-icon{color:var(--green)}
+.rb-med .rb-icon{color:var(--amber)}
+.rb-high .rb-icon{color:var(--red)}
+.rb-text strong{font-size:.85rem;font-weight:700;display:block;margin-bottom:2px}
+.rb-low .rb-text strong{color:var(--green)}
+.rb-med .rb-text strong{color:var(--amber)}
+.rb-high .rb-text strong{color:var(--red)}
+.rb-text span{font-size:.75rem;color:var(--muted)}
+.rb-score{margin-left:auto;font-family:'Libre Baskerville',serif;font-size:1.6rem;font-weight:700;flex-shrink:0}
+.rb-low .rb-score{color:var(--green)}
+.rb-med .rb-score{color:var(--amber)}
+.rb-high .rb-score{color:var(--red)}
+
+.rp-section-title{font-size:.68rem;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);margin-bottom:10px;display:flex;align-items:center;gap:8px}
+.rp-section-title::before{content:'';width:16px;height:1.5px;background:var(--gold)}
+.rp-summary{font-size:.87rem;color:var(--ink2);line-height:1.75;margin-bottom:20px;padding:14px 16px;background:var(--bg);border-radius:8px;border-left:3px solid var(--gold)}
+
+.rp-points{display:flex;flex-direction:column;gap:8px;margin-bottom:20px}
+.rp-point{display:flex;gap:10px;align-items:flex-start;font-size:.83rem;line-height:1.55;padding:8px 0;border-bottom:1px solid var(--border)}
+.rp-point:last-child{border-bottom:none;padding-bottom:0}
+.rp-point-ico{width:18px;height:18px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.55rem;flex-shrink:0;margin-top:1px}
+.ico-ok-sm{background:var(--green-dim);color:var(--green)}
+.ico-warn-sm{background:rgba(217,119,6,.1);color:var(--amber)}
+.ico-bad-sm{background:var(--red-dim);color:var(--red)}
+
+.thinking-bar{display:flex;align-items:center;gap:8px;padding:16px 0;color:var(--muted);font-size:.82rem}
+.thinking-bar span{width:6px;height:6px;background:var(--gold);border-radius:50%;animation:thi 1.2s ease-in-out infinite}
+.thinking-bar span:nth-child(2){animation-delay:.2s}
+.thinking-bar span:nth-child(3){animation-delay:.4s}
+@keyframes thi{0%,60%,100%{transform:translateY(0);opacity:.4}30%{transform:translateY(-6px);opacity:1}}
+
+/* ══════════════════════════════════════
+   TOAST
+══════════════════════════════════════ */
+.toast-wrap{position:fixed;bottom:28px;right:28px;z-index:3000;display:flex;flex-direction:column;gap:8px}
+.toast{
+  background:var(--ink);color:#f5f2eb;
+  padding:12px 18px;border-radius:8px;
+  font-size:.8rem;font-weight:500;
+  display:flex;align-items:center;gap:10px;
+  box-shadow:0 10px 30px rgba(18,16,14,.3);
+  animation:toastIn .3s ease forwards;
+  min-width:240px;max-width:340px;
+}
+.toast.success{background:var(--green)}
+.toast.error{background:var(--red)}
+.toast.info{background:var(--amber);color:var(--ink)}
+@keyframes toastIn{from{transform:translateX(100%);opacity:0}to{transform:translateX(0);opacity:1}}
+@keyframes toastOut{from{transform:translateX(0);opacity:1}to{transform:translateX(100%);opacity:0}}
+
+/* ══════════════════════════════════════
+   UTILITY
+══════════════════════════════════════ */
+.card-title{font-family:'Libre Baskerville',serif;font-size:.95rem;font-weight:700;margin-bottom:16px;letter-spacing:-.2px}
+.empty-state{text-align:center;padding:40px 20px;color:var(--muted)}
+.empty-state i{font-size:2rem;margin-bottom:12px;opacity:.3;display:block}
+.empty-state p{font-size:.82rem;line-height:1.6}
+
+@media(max-width:768px){
+  .sidebar{position:fixed;top:0;left:-260px;height:100vh;z-index:200;transition:left .3s}
+  .sidebar.mobile-open{left:0}
+  .stats-row{grid-template-columns:repeat(2,1fr)}
+  .dash-grid{grid-template-columns:1fr}
+  .profile-grid{grid-template-columns:1fr}
+  .folders-grid{grid-template-columns:repeat(2,1fr)}
+}
+</style>
+</head>
+<body>
+<div id="cur"></div>
+<div id="cur-r"></div>
+
+<!-- ══════════════ APP SHELL ══════════════ -->
+<div class="app">
+
+  <!-- ══ SIDEBAR ══ -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sb-grid"></div>
+
+    <!-- Logo -->
+    <div class="sb-top">
+      <div class="sb-logo-mark">LE</div>
+      <div class="sb-logo-name">LegalEase<sup>&nbsp;AI</sup></div>
+      <button class="sb-toggle" onclick="toggleSidebar()" title="Toggle sidebar">
+        <i class="fas fa-bars"></i>
+      </button>
+    </div>
+
+    <!-- User -->
+    <div class="sb-user">
+      <div class="sb-user-inner" onclick="showView('profile')">
+        <div class="sb-avatar" id="sbAvatar">RS</div>
+        <div class="sb-user-info">
+          <div class="sb-user-name" id="sbUserName">Rahul Sharma</div>
+          <div class="sb-user-plan"><i class="fas fa-leaf"></i> Free Plan · 1/3 used</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Nav -->
+    <nav class="sb-nav">
+      <div class="sb-section-label">Main</div>
+      <a class="sb-item active" onclick="showView('dashboard')" href="#">
+        <i class="fas fa-chart-pie"></i>
+        <span class="sb-item-label">Dashboard</span>
+      </a>
+      <a class="sb-item" onclick="showView('analyze')" href="#">
+        <i class="fas fa-bolt"></i>
+        <span class="sb-item-label">Analyze Document</span>
+        <span class="sb-badge">New</span>
+      </a>
+      <a class="sb-item" onclick="showView('folders')" href="#">
+        <i class="fas fa-folder"></i>
+        <span class="sb-item-label">My Folders</span>
+      </a>
+      <a class="sb-item" onclick="showView('history')" href="#">
+        <i class="fas fa-clock-rotate-left"></i>
+        <span class="sb-item-label">History</span>
+      </a>
+
+      <div class="sb-section-label">Account</div>
+      <a class="sb-item" onclick="showView('profile')" href="#">
+        <i class="fas fa-user-circle"></i>
+        <span class="sb-item-label">Profile</span>
+      </a>
+      <a class="sb-item" href="#">
+        <i class="fas fa-bell"></i>
+        <span class="sb-item-label">Notifications</span>
+      </a>
+      <a class="sb-item" href="#">
+        <i class="fas fa-circle-question"></i>
+        <span class="sb-item-label">Help & Support</span>
+      </a>
+      <a class="sb-item" onclick="confirmLogout()" href="#" style="margin-top:8px">
+        <i class="fas fa-right-from-bracket"></i>
+        <span class="sb-item-label" style="color:rgba(192,57,43,.7)">Sign Out</span>
+      </a>
+    </nav>
+
+    <!-- Storage -->
+    <div class="sb-storage">
+      <div class="sb-storage-label">
+        <span>Monthly Usage</span><span style="color:var(--gold)">1/3</span>
+      </div>
+      <div class="sb-storage-bar"><div class="sb-storage-fill"></div></div>
+      <div class="sb-storage-txt">2 free documents remaining this month</div>
+    </div>
+  </aside>
+
+  <!-- ══ MAIN ══ -->
+  <div class="main">
+
+    <!-- Topbar -->
+    <div class="topbar">
+      <div>
+        <div class="topbar-title" id="topbarTitle">Dashboard</div>
+        <div class="topbar-breadcrumb">LegalEase AI <span>/ <span id="breadcrumbSub">Overview</span></span></div>
+      </div>
+
+      <div class="topbar-right">
+        <div class="search-bar">
+          <i class="fas fa-search" style="color:var(--muted);font-size:.75rem"></i>
+          <input type="text" placeholder="Search documents...">
+        </div>
+
+        <div class="tb-btn" onclick="toggleNotif()" title="Notifications">
+          <i class="fas fa-bell"></i>
+          <div class="tb-notif-dot"></div>
+        </div>
+
+        <div class="tb-btn" title="Settings">
+          <i class="fas fa-gear"></i>
+        </div>
+
+        <div class="tb-profile" onclick="toggleProfileDrop()">
+          <div class="tb-av" id="tbAvatar">RS</div>
+          <div class="tb-name" id="tbName">Rahul S.</div>
+          <i class="fas fa-chevron-down tb-chevron"></i>
+        </div>
+      </div>
+    </div>
+
+    <!-- Notification dropdown -->
+    <div class="notif-dropdown" id="notifDrop">
+      <div class="nd-head">
+        <div class="nd-title">Notifications</div>
+        <button class="nd-clear" onclick="clearNotifs()">Mark all read</button>
+      </div>
+      <div class="notif-list">
+        <div class="ni"><div class="ni-dot"></div><div><div class="ni-text">Your NDA analysis is ready. Risk level: <strong>High</strong></div><div class="ni-time">2 minutes ago</div></div></div>
+        <div class="ni"><div class="ni-dot"></div><div><div class="ni-text">New feature: Camera scan now available!</div><div class="ni-time">1 hour ago</div></div></div>
+        <div class="ni"><div class="ni-dot read"></div><div><div class="ni-text">Welcome to LegalEase AI! 🎉 Aapka account ready hai.</div><div class="ni-time">Today, 9:00 AM</div></div></div>
+        <div class="ni"><div class="ni-dot read"></div><div><div class="ni-text">Privacy Policy update — please review.</div><div class="ni-time">Yesterday</div></div></div>
+      </div>
+    </div>
+
+    <!-- Profile dropdown -->
+    <div class="profile-dropdown" id="profileDrop">
+      <div class="pd-user">
+        <div class="pd-name" id="pdName">Rahul Sharma</div>
+        <div class="pd-email" id="pdEmail">rahul@example.com</div>
+      </div>
+      <div class="pd-menu">
+        <div class="pd-item" onclick="showView('profile');closeDrops()"><i class="fas fa-user"></i> My Profile</div>
+        <div class="pd-item" onclick="showView('folders');closeDrops()"><i class="fas fa-folder"></i> My Folders</div>
+        <div class="pd-item" onclick="closeDrops()"><i class="fas fa-gear"></i> Settings</div>
+        <div class="pd-divider"></div>
+        <div class="pd-item logout-item" onclick="confirmLogout()"><i class="fas fa-right-from-bracket"></i> Sign Out</div>
+      </div>
+    </div>
+
+    <!-- ══ CONTENT ══ -->
+    <div class="content">
+
+      <!-- ════ DASHBOARD VIEW ════ -->
+      <div id="view-dashboard" class="view active">
+        <!-- Welcome -->
+        <div class="welcome-strip">
+          <div class="ws-grid"></div>
+          <div class="ws-orb"></div>
+          <div class="ws-inner">
+            <div class="ws-left">
+              <h2>Namaskar, <em id="welcomeName">Rahul</em>! 👋</h2>
+              <p>Aaj kaunsa document analyze karna hai? 2 free documents baaki hain is mahine.</p>
+            </div>
+            <div class="ws-right">
+              <button class="btn-ws btn-ws-gold" onclick="showView('analyze')">
+                <i class="fas fa-bolt"></i> Analyze Now
+              </button>
+              <button class="btn-ws btn-ws-outline" onclick="showView('folders')">
+                <i class="fas fa-folder"></i> My Folders
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Stats -->
+        <div class="stats-row">
+          <div class="stat-card">
+            <div class="sc-top-row">
+              <div class="sc-icon" style="background:var(--gold-dim);color:var(--gold)"><i class="fas fa-file-alt"></i></div>
+              <div class="sc-trend sc-up"><i class="fas fa-arrow-up"></i> +2</div>
+            </div>
+            <div class="sc-num">1</div>
+            <div class="sc-label">Documents Analyzed</div>
+          </div>
+          <div class="stat-card">
+            <div class="sc-top-row">
+              <div class="sc-icon" style="background:var(--red-dim);color:var(--red)"><i class="fas fa-triangle-exclamation"></i></div>
+              <div class="sc-trend sc-down" style="background:var(--red-dim);color:var(--red)">3 flags</div>
+            </div>
+            <div class="sc-num" style="color:var(--red)">2</div>
+            <div class="sc-label">Risk Flags Found</div>
+          </div>
+          <div class="stat-card">
+            <div class="sc-top-row">
+              <div class="sc-icon" style="background:var(--green-dim);color:var(--green)"><i class="fas fa-shield-halved"></i></div>
+              <div class="sc-trend sc-up">Safe</div>
+            </div>
+            <div class="sc-num" style="color:var(--green)">100%</div>
+            <div class="sc-label">Data Privacy Score</div>
+          </div>
+          <div class="stat-card">
+            <div class="sc-top-row">
+              <div class="sc-icon" style="background:rgba(37,99,235,.08);color:#2563eb"><i class="fas fa-folder"></i></div>
+            </div>
+            <div class="sc-num">2</div>
+            <div class="sc-label">Folders Created</div>
+          </div>
+        </div>
+
+        <!-- Main grid -->
+        <div class="dash-grid">
+          <div>
+            <!-- Recent docs -->
+            <div class="sec-hd">
+              <div class="sec-hd-title">Recent Documents</div>
+              <button class="sec-hd-action" onclick="showView('history')">View All <i class="fas fa-arrow-right"></i></button>
+            </div>
+            <div class="doc-list">
+              <div class="doc-item">
+                <div class="doc-item-icon di-pdf"><i class="fas fa-file-pdf"></i></div>
+                <div class="doc-item-info">
+                  <div class="di-name">Employment_Contract_2026.pdf</div>
+                  <div class="di-meta"><span>PDF</span><span>2.3 MB</span><span>Today, 11:30 AM</span></div>
+                </div>
+                <div class="di-risk risk-high">High Risk</div>
+                <div class="doc-item-actions">
+                  <div class="dia-btn" title="View Result"><i class="fas fa-eye"></i></div>
+                  <div class="dia-btn" title="Save to Folder" onclick="openExitPopup('Employment_Contract_2026.pdf')"><i class="fas fa-folder-plus"></i></div>
+                  <div class="dia-btn danger" title="Delete"><i class="fas fa-trash"></i></div>
+                </div>
+              </div>
+              <div class="doc-item">
+                <div class="doc-item-icon di-doc"><i class="fas fa-file-word"></i></div>
+                <div class="doc-item-info">
+                  <div class="di-name">Rental_Agreement_Mumbai.docx</div>
+                  <div class="di-meta"><span>DOCX</span><span>890 KB</span><span>Yesterday</span></div>
+                </div>
+                <div class="di-risk risk-med">Medium</div>
+                <div class="doc-item-actions">
+                  <div class="dia-btn"><i class="fas fa-eye"></i></div>
+                  <div class="dia-btn" onclick="openExitPopup('Rental_Agreement_Mumbai.docx')"><i class="fas fa-folder-plus"></i></div>
+                  <div class="dia-btn danger"><i class="fas fa-trash"></i></div>
+                </div>
+              </div>
+              <div class="doc-item">
+                <div class="doc-item-icon di-txt"><i class="fas fa-file-lines"></i></div>
+                <div class="doc-item-info">
+                  <div class="di-name">NDA_Startup_Agreement.txt</div>
+                  <div class="di-meta"><span>TXT</span><span>45 KB</span><span>2 days ago</span></div>
+                </div>
+                <div class="di-risk risk-low">Low Risk</div>
+                <div class="doc-item-actions">
+                  <div class="dia-btn"><i class="fas fa-eye"></i></div>
+                  <div class="dia-btn" onclick="openExitPopup('NDA_Startup_Agreement.txt')"><i class="fas fa-folder-plus"></i></div>
+                  <div class="dia-btn danger"><i class="fas fa-trash"></i></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right widgets -->
+          <div>
+            <!-- Usage widget -->
+            <div class="widget">
+              <div class="card-title">Monthly Usage</div>
+              <div class="usage-ring-wrap">
+                <div class="usage-ring">
+                  <svg width="72" height="72" viewBox="0 0 72 72">
+                    <circle cx="36" cy="36" r="28" fill="none" stroke="#edeae0" stroke-width="6"/>
+                    <circle cx="36" cy="36" r="28" fill="none" stroke="#b8873f" stroke-width="6"
+                      stroke-dasharray="175.93" stroke-dashoffset="117" stroke-linecap="round"/>
+                  </svg>
+                  <div class="usage-ring-label">
+                    <div class="url-num">1/3</div>
+                    <div class="url-sub">docs</div>
+                  </div>
+                </div>
+                <div class="usage-info">
+                  <div class="ui-title">Free Plan</div>
+                  <div class="ui-sub">2 documents baaki hain. Har mahine reset hota hai.</div>
+                </div>
+              </div>
+              <button class="usage-upgrade" onclick="showToast('Upgrade coming soon! 🚀','info')">
+                <i class="fas fa-arrow-up"></i> Upgrade to Pro — ₹99/mo
+              </button>
+            </div>
+
+            <!-- Quick Actions -->
+            <div class="widget">
+              <div class="card-title">Quick Actions</div>
+              <div class="quick-actions">
+                <div class="qa-btn" onclick="showView('analyze')">
+                  <span class="qa-icon">⚡</span>
+                  <div class="qa-label">New Analysis</div>
+                </div>
+                <div class="qa-btn" onclick="openCamera()">
+                  <span class="qa-icon">📷</span>
+                  <div class="qa-label">Scan Document</div>
+                </div>
+                <div class="qa-btn" onclick="showView('folders')">
+                  <span class="qa-icon">📁</span>
+                  <div class="qa-label">New Folder</div>
+                </div>
+                <div class="qa-btn" onclick="showView('profile')">
+                  <span class="qa-icon">👤</span>
+                  <div class="qa-label">Edit Profile</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Activity -->
+            <div class="widget">
+              <div class="card-title">Recent Activity</div>
+              <div class="activity-feed">
+                <div class="af-item">
+                  <div class="af-dot" style="background:var(--red-dim);color:var(--red)"><i class="fas fa-triangle-exclamation" style="font-size:.55rem"></i></div>
+                  <div class="af-info">
+                    <div class="af-text">Employment contract mein <strong>High Risk</strong> clause mila</div>
+                    <div class="af-time">Today, 11:32 AM</div>
+                  </div>
+                </div>
+                <div class="af-item">
+                  <div class="af-dot" style="background:var(--green-dim);color:var(--green)"><i class="fas fa-check" style="font-size:.55rem"></i></div>
+                  <div class="af-info">
+                    <div class="af-text">Rental Agreement saved to <strong>"Mumbai Docs"</strong> folder</div>
+                    <div class="af-time">Yesterday, 4:15 PM</div>
+                  </div>
+                </div>
+                <div class="af-item">
+                  <div class="af-dot" style="background:var(--gold-dim);color:var(--gold)"><i class="fas fa-user-plus" style="font-size:.55rem"></i></div>
+                  <div class="af-info">
+                    <div class="af-text">Account created successfully 🎉</div>
+                    <div class="af-time">2 days ago</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ════ ANALYZE VIEW ════ -->
+      <div id="view-analyze" class="view">
+        <div class="sec-hd" style="margin-bottom:20px">
+          <div>
+            <div class="sec-hd-title" style="font-size:1.1rem">Analyze Document</div>
+            <div style="font-size:.75rem;color:var(--muted);margin-top:3px">Upload, scan, or paste your legal text</div>
+          </div>
+        </div>
+
+        <div class="upload-card">
+          <!-- Drop zone -->
+          <div class="upload-zone" id="dropZone"
+            ondrop="handleDrop(event)" ondragover="handleDragOver(event)" ondragleave="handleDragLeave(event)">
+            <div class="uz-icon"><i class="fas fa-cloud-arrow-up"></i></div>
+            <div class="uz-title">Drop your document here</div>
+            <div class="uz-sub">PDF, DOCX, TXT · Max 50MB<br>Ya neeche se choose karo</div>
+            <div class="upload-options">
+              <label class="btn-upload-opt btn-file" style="cursor:none">
+                <i class="fas fa-folder-open"></i> Browse File
+                <input type="file" id="fileInput" accept=".pdf,.doc,.docx,.txt" style="display:none" onchange="handleFileSelect(this)">
+              </label>
+              <button class="btn-upload-opt btn-camera" onclick="openCamera()">
+                <i class="fas fa-camera"></i> Scan with Camera
+              </button>
+              <button class="btn-upload-opt btn-paste" onclick="togglePasteArea()">
+                <i class="fas fa-paste"></i> Paste Text
+              </button>
+            </div>
+          </div>
+
+          <!-- Paste area -->
+          <div class="paste-area-wrap" id="pasteAreaWrap">
+            <textarea id="pasteText" placeholder="Yahan apna legal text paste karo...
+
+Example: 'The Company reserves the right to terminate this agreement without notice...'"></textarea>
+            <div class="paste-actions">
+              <button class="btn-modal-sec" onclick="togglePasteArea()">Cancel</button>
+              <button class="btn-modal-pri" onclick="analyzeText()">
+                <i class="fas fa-bolt"></i> Analyze
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Result -->
+        <div class="result-panel" id="resultPanel">
+          <div class="rp-head">
+            <div class="rp-title"><i class="fas fa-wand-magic-sparkles" style="color:var(--gold);margin-right:8px"></i>Analysis Result</div>
+            <div class="rp-actions">
+              <button class="btn-rp btn-rp-save" onclick="openExitPopup('Current Document')">
+                <i class="fas fa-folder-plus"></i> Save to Folder
+              </button>
+              <button class="btn-rp btn-rp-export" onclick="showToast('PDF export coming soon!','info')">
+                <i class="fas fa-download"></i> Export PDF
+              </button>
+            </div>
+          </div>
+          <div id="resultContent"></div>
+        </div>
+      </div>
+
+      <!-- ════ FOLDERS VIEW ════ -->
+      <div id="view-folders" class="view">
+        <div class="sec-hd" style="margin-bottom:20px">
+          <div>
+            <div class="sec-hd-title" style="font-size:1.1rem">My Folders</div>
+            <div style="font-size:.75rem;color:var(--muted);margin-top:3px">Apne saved documents organize karo</div>
+          </div>
+          <button class="btn-rp btn-rp-save" onclick="createNewFolder()">
+            <i class="fas fa-folder-plus"></i> New Folder
+          </button>
+        </div>
+
+        <div class="folders-grid" id="foldersGrid">
+          <div class="folder-card" ondblclick="openFolder('Employment')">
+            <button class="fc-menu" onclick="folderMenu(event,'Employment')"><i class="fas fa-ellipsis-v"></i></button>
+            <span class="fc-icon">💼</span>
+            <div class="fc-name">Employment Docs</div>
+            <div class="fc-count">3 documents</div>
+          </div>
+          <div class="folder-card" ondblclick="openFolder('Mumbai')">
+            <button class="fc-menu" onclick="folderMenu(event,'Mumbai')"><i class="fas fa-ellipsis-v"></i></button>
+            <span class="fc-icon">🏠</span>
+            <div class="fc-name">Mumbai Docs</div>
+            <div class="fc-count">1 document</div>
+          </div>
+          <div class="folder-card new-folder" onclick="createNewFolder()">
+            <span class="fc-icon" style="opacity:.4">➕</span>
+            <div class="fc-name" style="color:var(--muted)">New Folder</div>
+            <div class="fc-count">Click to create</div>
+          </div>
+        </div>
+
+        <!-- Folder contents -->
+        <div id="folderContents" style="display:none">
+          <div class="sec-hd" style="margin-bottom:16px">
+            <div class="sec-hd-title" id="folderContentTitle">Employment Docs</div>
+            <button class="btn-modal-sec" style="padding:8px 14px;font-size:.75rem" onclick="document.getElementById('folderContents').style.display='none'">
+              <i class="fas fa-arrow-left"></i> Back
+            </button>
+          </div>
+          <div class="doc-list" id="folderDocList"></div>
+        </div>
+      </div>
+
+      <!-- ════ HISTORY VIEW ════ -->
+      <div id="view-history" class="view">
+        <div class="sec-hd" style="margin-bottom:20px">
+          <div class="sec-hd-title" style="font-size:1.1rem">Analysis History</div>
+        </div>
+        <div class="doc-list">
+          <div class="doc-item"><div class="doc-item-icon di-pdf"><i class="fas fa-file-pdf"></i></div><div class="doc-item-info"><div class="di-name">Employment_Contract_2026.pdf</div><div class="di-meta"><span>PDF</span><span>Today, 11:30 AM</span></div></div><div class="di-risk risk-high">High Risk</div><div class="doc-item-actions"><div class="dia-btn"><i class="fas fa-eye"></i></div><div class="dia-btn danger"><i class="fas fa-trash"></i></div></div></div>
+          <div class="doc-item"><div class="doc-item-icon di-doc"><i class="fas fa-file-word"></i></div><div class="doc-item-info"><div class="di-name">Rental_Agreement_Mumbai.docx</div><div class="di-meta"><span>DOCX</span><span>Yesterday</span></div></div><div class="di-risk risk-med">Medium</div><div class="doc-item-actions"><div class="dia-btn"><i class="fas fa-eye"></i></div><div class="dia-btn danger"><i class="fas fa-trash"></i></div></div></div>
+          <div class="doc-item"><div class="doc-item-icon di-txt"><i class="fas fa-file-lines"></i></div><div class="doc-item-info"><div class="di-name">NDA_Startup_Agreement.txt</div><div class="di-meta"><span>TXT</span><span>2 days ago</span></div></div><div class="di-risk risk-low">Low Risk</div><div class="doc-item-actions"><div class="dia-btn"><i class="fas fa-eye"></i></div><div class="dia-btn danger"><i class="fas fa-trash"></i></div></div></div>
+        </div>
+      </div>
+
+      <!-- ════ PROFILE VIEW ════ -->
+      <div id="view-profile" class="view">
+        <div class="sec-hd" style="margin-bottom:20px">
+          <div class="sec-hd-title" style="font-size:1.1rem">My Profile</div>
+        </div>
+        <div class="profile-grid">
+          <!-- Profile card -->
+          <div>
+            <div class="profile-card">
+              <div class="pc-cover"><div class="pc-cover-grid"></div></div>
+              <div class="pc-body">
+                <div class="pc-avatar-wrap" id="profileAvatar" onclick="openAvatarOptions()">
+                  RS
+                  <div class="pc-av-overlay"><i class="fas fa-camera"></i></div>
+                </div>
+                <div class="pc-name">Rahul Sharma</div>
+                <div class="pc-email">rahul@example.com</div>
+                <div class="pc-badges">
+                  <span class="pc-badge badge-free">Free Plan</span>
+                  <span class="pc-badge badge-verified">✓ Verified</span>
+                  <span class="pc-badge badge-new">New Member</span>
+                </div>
+                <div class="pc-stats">
+                  <div class="pc-stat-item"><div class="pc-stat-num">3</div><div class="pc-stat-label">Docs Analyzed</div></div>
+                  <div class="pc-stat-item"><div class="pc-stat-num">2</div><div class="pc-stat-label">Folders</div></div>
+                  <div class="pc-stat-item"><div class="pc-stat-num">5</div><div class="pc-stat-label">Days Active</div></div>
+                  <div class="pc-stat-item"><div class="pc-stat-num" style="color:var(--green)">98%</div><div class="pc-stat-label">Privacy Score</div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Settings -->
+          <div class="profile-settings">
+            <div class="ps-section">
+              <div class="ps-title"><i class="fas fa-user"></i> Personal Information</div>
+              <div class="form-row">
+                <div class="form-field">
+                  <label>First Name</label>
+                  <input type="text" value="Rahul">
+                </div>
+                <div class="form-field">
+                  <label>Last Name</label>
+                  <input type="text" value="Sharma">
+                </div>
+              </div>
+              <div class="form-row" style="grid-template-columns:1fr">
+                <div class="form-field">
+                  <label>Middle Name (Optional)</label>
+                  <input type="text" value="Kumar" placeholder="Middle name">
+                </div>
+              </div>
+              <div class="form-row">
+                <div class="form-field">
+                  <label>Email</label>
+                  <input type="email" value="rahul@example.com">
+                </div>
+                <div class="form-field">
+                  <label>Mobile</label>
+                  <input type="tel" value="+91 98765 43210">
+                </div>
+              </div>
+              <button class="btn-save" onclick="showToast('Profile updated!','success')">
+                <i class="fas fa-check"></i> Save Changes
+              </button>
+            </div>
+
+            <div class="ps-section">
+              <div class="ps-title"><i class="fas fa-lock"></i> Change Password</div>
+              <div class="form-row" style="grid-template-columns:1fr">
+                <div class="form-field"><label>Current Password</label><input type="password" placeholder="••••••••"></div>
+              </div>
+              <div class="form-row">
+                <div class="form-field"><label>New Password</label><input type="password" placeholder="Min 8 characters"></div>
+                <div class="form-field"><label>Confirm Password</label><input type="password" placeholder="Repeat"></div>
+              </div>
+              <button class="btn-save" onclick="showToast('Password changed!','success')">
+                <i class="fas fa-lock"></i> Update Password
+              </button>
+            </div>
+
+            <div class="ps-section">
+              <div class="ps-title"><i class="fas fa-bell"></i> Notification Preferences</div>
+              <div style="display:flex;flex-direction:column;gap:10px">
+                <label style="display:flex;align-items:center;gap:10px;cursor:none;font-size:.82rem;font-weight:500">
+                  <input type="checkbox" checked style="accent-color:var(--gold);cursor:none"> Analysis complete notifications
+                </label>
+                <label style="display:flex;align-items:center;gap:10px;cursor:none;font-size:.82rem;font-weight:500">
+                  <input type="checkbox" checked style="accent-color:var(--gold);cursor:none"> Monthly usage reminders
+                </label>
+                <label style="display:flex;align-items:center;gap:10px;cursor:none;font-size:.82rem;font-weight:500">
+                  <input type="checkbox" style="accent-color:var(--gold);cursor:none"> Product updates & news
+                </label>
+              </div>
+            </div>
+
+            <!-- Danger zone -->
+            <div class="danger-zone">
+              <div class="ps-title" style="color:var(--red);margin-bottom:0"><i class="fas fa-triangle-exclamation"></i> Danger Zone</div>
+              <div class="dz-item">
+                <div class="dz-info"><strong>Delete All Data</strong><span>Apni saari analysis history permanently delete karo</span></div>
+                <button class="btn-danger">Delete History</button>
+              </div>
+              <div class="dz-item">
+                <div class="dz-info"><strong>Delete Account</strong><span>Aapka account aur sab kuch permanently delete ho jaayega</span></div>
+                <button class="btn-danger" onclick="showToast('Contact support to delete account','error')">Delete Account</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /content -->
+  </div><!-- /main -->
+</div><!-- /app -->
+
+<!-- ══ CAMERA MODAL ══ -->
+<div class="modal-overlay" id="cameraModal">
+  <div class="modal">
+    <div class="modal-head">
+      <div class="modal-head-icon"><i class="fas fa-camera"></i></div>
+      <div class="modal-title">Scan Document with Camera</div>
+      <button class="modal-close" onclick="closeCamera()"><i class="fas fa-times"></i></button>
+    </div>
+    <div class="modal-body">
+      <video id="cameraFeed" autoplay playsinline></video>
+      <canvas id="captureCanvas" class="canvas-preview"></canvas>
+      <div class="camera-controls">
+        <button class="btn-capture" id="captureBtn" onclick="capturePhoto()">
+          <i class="fas fa-circle"></i>
+        </button>
+      </div>
+      <div id="cameraError" style="display:none;text-align:center;padding:20px;color:var(--red);font-size:.82rem">
+        <i class="fas fa-triangle-exclamation" style="font-size:1.5rem;margin-bottom:8px;display:block"></i>
+        Camera access denied. Browser settings mein allow karo.
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn-modal-sec" onclick="closeCamera()">Cancel</button>
+      <button class="btn-modal-pri" id="useCaptureBtn" style="display:none" onclick="useCapture()">
+        <i class="fas fa-check"></i> Use This Photo
+      </button>
+      <button class="btn-modal-pri" id="retakeBtn" style="display:none" onclick="retakePhoto()">
+        <i class="fas fa-rotate-left"></i> Retake
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ EXIT / SAVE POPUP ══ -->
+<div class="exit-popup" id="exitPopup">
+  <div class="exit-box">
+    <div class="exit-head">
+      <div class="exit-icon"><i class="fas fa-floppy-disk"></i></div>
+      <div class="exit-title">Save Document?</div>
+      <p class="exit-sub">Kya aap is document ko folder mein save karna chahte ho? Warna analysis session khatam hone par delete ho jaayegi.</p>
+    </div>
+    <div class="exit-body">
+      <!-- Doc preview -->
+      <div class="exit-doc-preview">
+        <div class="edp-icon"><i class="fas fa-file-pdf"></i></div>
+        <div>
+          <div class="edp-name" id="exitDocName">Document.pdf</div>
+          <div class="edp-size">Analysis ready · Risk: Medium</div>
+        </div>
+      </div>
+
+      <!-- Folder select -->
+      <div class="folder-select-label">Folder choose karo:</div>
+      <div class="folder-options" id="folderOptions">
+        <div class="fo-item selected" onclick="selectFolder(this,'Employment Docs')">
+          <i class="fas fa-folder"></i> Employment Docs
+        </div>
+        <div class="fo-item" onclick="selectFolder(this,'Mumbai Docs')">
+          <i class="fas fa-folder"></i> Mumbai Docs
+        </div>
+        <div class="fo-item new-fo" onclick="selectFolder(this,'New Folder')">
+          <i class="fas fa-folder-plus"></i> New Folder
+        </div>
+        <div class="fo-item new-fo" onclick="createAndSave()">
+          <i class="fas fa-plus"></i> Create New
+        </div>
+      </div>
+    </div>
+    <div class="exit-foot">
+      <button class="btn-exit-discard" onclick="discardAndExit()">
+        <i class="fas fa-trash"></i> Don't Save
+      </button>
+      <button class="btn-exit-save" onclick="saveDocument()">
+        <i class="fas fa-floppy-disk"></i> Save to Folder
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ── Toast ── -->
+<div class="toast-wrap" id="toastWrap"></div>
+
+<!-- ── Logout confirm ── -->
+<div class="modal-overlay" id="logoutModal">
+  <div class="modal" style="max-width:380px">
+    <div class="modal-head">
+      <div class="modal-head-icon" style="background:var(--red-dim);border-color:rgba(192,57,43,.2);color:var(--red)"><i class="fas fa-right-from-bracket"></i></div>
+      <div class="modal-title">Sign Out?</div>
+      <button class="modal-close" onclick="closeLogout()"><i class="fas fa-times"></i></button>
+    </div>
+    <div class="modal-body" style="text-align:center;padding:28px 24px">
+      <p style="font-size:.85rem;color:var(--muted);line-height:1.7">Kya aap sure hain? Koi bhi unsaved analysis delete ho jaayegi.</p>
+    </div>
+    <div class="modal-foot">
+      <button class="btn-modal-sec" onclick="closeLogout()">Cancel</button>
+      <button class="btn-modal-pri" style="background:var(--red)" onclick="doLogout()">
+        <i class="fas fa-right-from-bracket"></i> Yes, Sign Out
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ── Avatar options modal ── -->
+<div class="modal-overlay" id="avatarModal">
+  <div class="modal" style="max-width:360px">
+    <div class="modal-head">
+      <div class="modal-head-icon"><i class="fas fa-user-circle"></i></div>
+      <div class="modal-title">Update Profile Photo</div>
+      <button class="modal-close" onclick="closeModal('avatarModal')"><i class="fas fa-times"></i></button>
+    </div>
+    <div class="modal-body">
+      <div style="display:flex;flex-direction:column;gap:10px">
+        <label class="fo-item" style="cursor:none;justify-content:flex-start;gap:12px;font-size:.85rem">
+          <i class="fas fa-folder-open" style="color:var(--gold);width:20px;text-align:center"></i>
+          Upload from device
+          <input type="file" accept="image/*" style="display:none" onchange="uploadAvatar(this)">
+        </label>
+        <div class="fo-item" onclick="closeModal('avatarModal');openCamera()" style="justify-content:flex-start;gap:12px;font-size:.85rem">
+          <i class="fas fa-camera" style="color:var(--gold);width:20px;text-align:center"></i>
+          Take photo with camera
+        </div>
+        <div class="fo-item danger" onclick="removeAvatar()" style="justify-content:flex-start;gap:12px;font-size:.85rem;border-color:rgba(192,57,43,.2)">
+          <i class="fas fa-trash" style="color:var(--red);width:20px;text-align:center"></i>
+          <span style="color:var(--red)">Remove photo</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ════════ CURSOR ════════ */
+let mx=0,my=0,rx=0,ry=0;
+const cur=document.getElementById('cur'),curR=document.getElementById('cur-r');
+document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;cur.style.left=mx+'px';cur.style.top=my+'px'});
+(function loop(){rx+=(mx-rx)*.1;ry+=(my-ry)*.1;curR.style.left=rx+'px';curR.style.top=ry+'px';requestAnimationFrame(loop)})();
+document.querySelectorAll('button,a,input,label,.doc-item,.folder-card,.qa-btn,.sb-item,.tb-btn,.dia-btn,.fo-item,.ni,.pd-item').forEach(el=>{
+  el.addEventListener('mouseenter',()=>document.body.classList.add('ch'));
+  el.addEventListener('mouseleave',()=>document.body.classList.remove('ch'));
+});
+
+/* ════════ SIDEBAR ════════ */
+function toggleSidebar(){
+  document.getElementById('sidebar').classList.toggle('collapsed');
+}
+
+/* ════════ VIEW SWITCHING ════════ */
+const viewTitles={dashboard:'Dashboard',analyze:'Analyze Document',folders:'My Folders',history:'History',profile:'Profile'};
+const viewBreadcrumb={dashboard:'Overview',analyze:'New Analysis',folders:'Saved Documents',history:'All Analyses',profile:'Account Settings'};
+
+function showView(name){
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  document.getElementById('view-'+name).classList.add('active');
+  document.querySelectorAll('.sb-item').forEach(i=>i.classList.remove('active'));
+  document.getElementById('topbarTitle').textContent=viewTitles[name]||name;
+  document.getElementById('breadcrumbSub').textContent=viewBreadcrumb[name]||name;
+  closeDrops();
+}
+
+/* ════════ DROPDOWNS ════════ */
+function toggleNotif(){
+  const nd=document.getElementById('notifDrop');
+  const pd=document.getElementById('profileDrop');
+  pd.classList.remove('open');
+  nd.classList.toggle('open');
+}
+function toggleProfileDrop(){
+  const nd=document.getElementById('notifDrop');
+  const pd=document.getElementById('profileDrop');
+  nd.classList.remove('open');
+  pd.classList.toggle('open');
+}
+function closeDrops(){
+  document.getElementById('notifDrop').classList.remove('open');
+  document.getElementById('profileDrop').classList.remove('open');
+}
+function clearNotifs(){
+  document.querySelectorAll('.ni-dot').forEach(d=>d.classList.add('read'));
+  document.querySelector('.tb-notif-dot').style.display='none';
+  showToast('All notifications marked as read','success');
+}
+document.addEventListener('click',e=>{
+  if(!e.target.closest('.tb-btn')&&!e.target.closest('.notif-dropdown'))document.getElementById('notifDrop').classList.remove('open');
+  if(!e.target.closest('.tb-profile')&&!e.target.closest('.profile-dropdown'))document.getElementById('profileDrop').classList.remove('open');
+});
+
+/* ════════ TOAST ════════ */
+function showToast(msg,type=''){
+  const wrap=document.getElementById('toastWrap');
+  const t=document.createElement('div');
+  t.className='toast '+(type||'');
+  t.innerHTML=`<i class="fas fa-${type==='success'?'check-circle':type==='error'?'exclamation-circle':'info-circle'}"></i> ${msg}`;
+  wrap.appendChild(t);
+  setTimeout(()=>{t.style.animation='toastOut .3s ease forwards';setTimeout(()=>t.remove(),300)},3000);
+}
+
+/* ════════ CAMERA ════════ */
+let cameraStream=null;
+let capturedImage=null;
+
+async function openCamera(){
+  document.getElementById('cameraModal').classList.add('open');
+  document.getElementById('cameraFeed').style.display='block';
+  document.getElementById('captureCanvas').style.display='none';
+  document.getElementById('captureBtn').style.display='flex';
+  document.getElementById('useCaptureBtn').style.display='none';
+  document.getElementById('retakeBtn').style.display='none';
+  document.getElementById('cameraError').style.display='none';
+  try{
+    cameraStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});
+    document.getElementById('cameraFeed').srcObject=cameraStream;
+  }catch(e){
+    document.getElementById('cameraFeed').style.display='none';
+    document.getElementById('cameraError').style.display='block';
+    document.getElementById('captureBtn').style.display='none';
+  }
+}
+
+function capturePhoto(){
+  const video=document.getElementById('cameraFeed');
+  const canvas=document.getElementById('captureCanvas');
+  canvas.width=video.videoWidth;
+  canvas.height=video.videoHeight;
+  canvas.getContext('2d').drawImage(video,0,0);
+  capturedImage=canvas.toDataURL('image/jpeg',0.9);
+  video.style.display='none';
+  canvas.style.display='block';
+  document.getElementById('captureBtn').style.display='none';
+  document.getElementById('useCaptureBtn').style.display='flex';
+  document.getElementById('retakeBtn').style.display='flex';
+  if(cameraStream)cameraStream.getTracks().forEach(t=>t.pause());
+}
+
+function retakePhoto(){
+  const video=document.getElementById('cameraFeed');
+  const canvas=document.getElementById('captureCanvas');
+  video.style.display='block';
+  canvas.style.display='none';
+  document.getElementById('captureBtn').style.display='flex';
+  document.getElementById('useCaptureBtn').style.display='none';
+  document.getElementById('retakeBtn').style.display='none';
+  if(cameraStream)cameraStream.getTracks().forEach(t=>t.enabled=true);
+}
+
+function useCapture(){
+  closeCamera();
+  showView('analyze');
+  showToast('Camera image captured — analyzing...','info');
+  setTimeout(()=>{
+    document.getElementById('resultPanel').classList.add('show');
+    document.getElementById('resultContent').innerHTML=`
+      <div class="thinking-bar"><span></span><span></span><span></span> AI image se text extract kar raha hai...</div>`;
+    setTimeout(()=>showDemoResult('Camera Scan Document','medium',62),2500);
+  },500);
+}
+
+function closeCamera(){
+  document.getElementById('cameraModal').classList.remove('open');
+  if(cameraStream){cameraStream.getTracks().forEach(t=>t.stop());cameraStream=null;}
+}
+
+/* ════════ FILE UPLOAD ════════ */
+function handleDrop(e){
+  e.preventDefault();
+  document.getElementById('dropZone').classList.remove('drag');
+  const f=e.dataTransfer.files[0];
+  if(f)processFile(f);
+}
+function handleDragOver(e){
+  e.preventDefault();
+  document.getElementById('dropZone').classList.add('drag');
+}
+function handleDragLeave(){
+  document.getElementById('dropZone').classList.remove('drag');
+}
+function handleFileSelect(input){
+  if(input.files[0])processFile(input.files[0]);
+}
+function processFile(f){
+  const allowed=['application/pdf','application/msword',
+    'application/vnd.openxmlformats-officedocument.wordprocessingml.document','text/plain'];
+  if(!allowed.includes(f.type)&&!f.name.match(/\.(pdf|doc|docx|txt)$/i)){
+    showToast('Sirf PDF, DOCX, ya TXT files allowed hain','error');return;
+  }
+  showToast(`"${f.name}" upload ho raha hai...`,'info');
+  document.getElementById('resultPanel').classList.add('show');
+  document.getElementById('resultContent').innerHTML=`<div class="thinking-bar"><span></span><span></span><span></span> "${f.name}" analyze ho raha hai...</div>`;
+  setTimeout(()=>{
+    const risk=f.name.toLowerCase().includes('employment')?'high':f.name.toLowerCase().includes('rental')?'medium':'low';
+    const score=risk==='high'?78:risk==='medium'?52:24;
+    showDemoResult(f.name,risk,score);
+  },2500);
+}
+
+/* ════════ PASTE + ANALYZE ════════ */
+function togglePasteArea(){
+  document.getElementById('pasteAreaWrap').classList.toggle('show');
+}
+
+async function analyzeText(){
+  const txt=document.getElementById('pasteText').value.trim();
+  if(!txt){showToast('Pehle kuch text paste karo!','error');return;}
+  document.getElementById('pasteAreaWrap').classList.remove('show');
+  document.getElementById('resultPanel').classList.add('show');
+  document.getElementById('resultContent').innerHTML=`<div class="thinking-bar"><span></span><span></span><span></span> Claude AI analyze kar raha hai...</div>`;
+
+  try{
+    const res=await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({
+        model:'claude-sonnet-4-20250514',max_tokens:1000,
+        messages:[{role:'user',content:`You are LegalEase AI. Analyze this legal text and respond ONLY in valid JSON (no markdown):
+{
+  "summary": "2-3 sentence plain Hinglish explanation",
+  "keyPoints": ["point 1","point 2","point 3"],
+  "riskLevel": "low|medium|high",
+  "riskScore": 0-100,
+  "riskReason": "one line Hinglish",
+  "redFlags": ["flag if any"],
+  "recommendation": "one line advice"
+}
+Legal text: "${txt.substring(0,2000)}"`}]
+      })
+    });
+    const data=await res.json();
+    const raw=data.content?.map(i=>i.text||'').join('')||'';
+    const p=JSON.parse(raw.replace(/```json|```/g,'').trim());
+    renderResult(p,'Pasted Text');
+  }catch(e){
+    showDemoResult('Pasted Text','medium',55);
+  }
+}
+
+function showDemoResult(name,risk,score){
+  const demoData={
+    summary:`"${name}" mein kuch important clauses hain jo aapko dhyan se padhne chahiye. Kuch terms aapke rights ko limit kar sakti hain.`,
+    keyPoints:['Company kisi bhi wajah se 30 din mein terminate kar sakti hai','Non-compete clause 1 saal ke liye applicable hai','Intellectual property — sab kuch company ka hoga'],
+    riskLevel:risk,riskScore:score,
+    riskReason:`${risk==='high'?'Multiple unfair clauses found':risk==='medium'?'Kuch clauses review karna zaroori hai':'Standard document hai'}`,
+    redFlags:risk!=='low'?['Termination without cause clause present','IP ownership broadly defined']:[],
+    recommendation:'Ek lawyer se review karwana recommended hai before signing.'
+  };
+  renderResult(demoData,name);
+}
+
+function renderResult(p,name){
+  const rc=p.riskLevel==='high'?'rb-high':p.riskLevel==='medium'?'rb-med':'rb-low';
+  const ri=p.riskLevel==='high'?'⚠️':p.riskLevel==='medium'?'⚡':'✅';
+  let html=`
+  <div class="risk-banner ${rc}">
+    <div class="rb-icon">${ri}</div>
+    <div class="rb-text">
+      <strong>${p.riskLevel.toUpperCase()} RISK — ${p.riskReason}</strong>
+      <span>${name}</span>
+    </div>
+    <div class="rb-score">${p.riskScore}<small style="font-size:1rem">/100</small></div>
+  </div>
+  <div class="rp-section-title">Summary</div>
+  <div class="rp-summary">${p.summary}</div>
+  <div class="rp-section-title">Key Points</div>
+  <div class="rp-points">`;
+  p.keyPoints?.forEach(pt=>{html+=`<div class="rp-point"><div class="rp-point-ico ico-ok-sm"><i class="fas fa-check"></i></div><span>${pt}</span></div>`});
+  html+='</div>';
+  if(p.redFlags?.length&&p.redFlags[0]){
+    html+=`<div class="rp-section-title" style="color:var(--red)">Red Flags</div><div class="rp-points">`;
+    p.redFlags.forEach(f=>{html+=`<div class="rp-point"><div class="rp-point-ico ico-bad-sm"><i class="fas fa-exclamation"></i></div><span style="color:var(--red)">${f}</span></div>`});
+    html+='</div>';
+  }
+  if(p.recommendation){
+    html+=`<div style="padding:12px 16px;background:var(--gold-dim);border:1px solid rgba(184,135,63,.2);border-radius:8px;font-size:.82rem;color:#92650a;display:flex;gap:8px;align-items:flex-start;margin-top:4px"><i class="fas fa-lightbulb" style="color:var(--gold);margin-top:1px;flex-shrink:0"></i>${p.recommendation}</div>`;
+  }
+  document.getElementById('resultContent').innerHTML=html;
+  showToast('Analysis complete!','success');
+}
+
+/* ════════ EXIT / SAVE POPUP ════════ */
+let selectedFolder='Employment Docs';
+function openExitPopup(docName){
+  document.getElementById('exitDocName').textContent=docName||'Document';
+  document.getElementById('exitPopup').classList.add('open');
+}
+function selectFolder(el,name){
+  document.querySelectorAll('.fo-item').forEach(i=>i.classList.remove('selected'));
+  el.classList.add('selected');
+  selectedFolder=name;
+}
+function saveDocument(){
+  document.getElementById('exitPopup').classList.remove('open');
+  showToast(`Saved to "${selectedFolder}" folder ✓`,'success');
+}
+function discardAndExit(){
+  document.getElementById('exitPopup').classList.remove('open');
+  showToast('Document discarded. Session cleared.','');
+}
+function createAndSave(){
+  const name=prompt('New folder ka naam:','My Documents');
+  if(name){
+    selectedFolder=name;
+    const grid=document.getElementById('foldersGrid');
+    const newCard=document.createElement('div');
+    newCard.className='folder-card';
+    newCard.innerHTML=`<button class="fc-menu"><i class="fas fa-ellipsis-v"></i></button><span class="fc-icon">📄</span><div class="fc-name">${name}</div><div class="fc-count">0 documents</div>`;
+    grid.insertBefore(newCard,grid.lastElementChild);
+    saveDocument();
+  }
+}
+
+/* ════════ FOLDERS ════════ */
+function createNewFolder(){
+  const name=prompt('Folder ka naam:','My Documents');
+  if(!name)return;
+  const grid=document.getElementById('foldersGrid');
+  const icons=['📁','💼','📋','🏠','📑','🤝'];
+  const ico=icons[Math.floor(Math.random()*icons.length)];
+  const card=document.createElement('div');
+  card.className='folder-card';
+  card.innerHTML=`<button class="fc-menu" onclick="folderMenu(event,'${name}')"><i class="fas fa-ellipsis-v"></i></button><span class="fc-icon">${ico}</span><div class="fc-name">${name}</div><div class="fc-count">0 documents</div>`;
+  grid.insertBefore(card,grid.lastElementChild);
+  showToast(`"${name}" folder created!`,'success');
+}
+function openFolder(name){
+  document.getElementById('folderContentTitle').textContent=name+' Docs';
+  document.getElementById('folderContents').style.display='block';
+  document.getElementById('folderDocList').innerHTML=`<div class="empty-state"><i class="fas fa-folder-open"></i><p>Is folder mein abhi koi document nahi hai.<br>Analyze karo aur save karo!</p></div>`;
+}
+function folderMenu(e,name){
+  e.stopPropagation();
+  if(confirm(`"${name}" folder delete karna chahte ho?`)){
+    e.target.closest('.folder-card').remove();
+    showToast(`"${name}" deleted`,'');
+  }
+}
+
+/* ════════ LOGOUT ════════ */
+function confirmLogout(){closeDrops();document.getElementById('logoutModal').classList.add('open')}
+function closeLogout(){document.getElementById('logoutModal').classList.remove('open')}
+function doLogout(){showToast('Signing out...','');setTimeout(()=>window.location.href='auth.html',1000)}
+
+/* ════════ MODALS ════════ */
+function closeModal(id){document.getElementById(id).classList.remove('open')}
+
+/* ════════ AVATAR ════════ */
+function openAvatarOptions(){document.getElementById('avatarModal').classList.add('open')}
+function uploadAvatar(input){
+  if(!input.files[0])return;
+  const reader=new FileReader();
+  reader.onload=e=>{
+    const src=e.target.result;
+    ['sbAvatar','tbAvatar','profileAvatar'].forEach(id=>{
+      const el=document.getElementById(id);
+      if(el){el.innerHTML=`<img src="${src}" alt="Avatar">`;if(id==='profileAvatar')el.innerHTML+=`<div class="pc-av-overlay"><i class="fas fa-camera"></i></div>`}
+    });
+    closeModal('avatarModal');
+    showToast('Profile photo updated!','success');
+  };
+  reader.readAsDataURL(input.files[0]);
+}
+function removeAvatar(){
+  ['sbAvatar','tbAvatar'].forEach(id=>{const el=document.getElementById(id);if(el)el.innerHTML='RS'});
+  const pa=document.getElementById('profileAvatar');
+  if(pa)pa.innerHTML='RS<div class="pc-av-overlay"><i class="fas fa-camera"></i></div>';
+  closeModal('avatarModal');showToast('Photo removed','');
+}
+
+/* ════════ BEFORE UNLOAD ════════ */
+window.addEventListener('beforeunload',e=>{
+  const hasResult=document.getElementById('resultPanel')?.classList.contains('show');
+  if(hasResult){
+    e.preventDefault();
+    openExitPopup('Current Analysis');
+    return (e.returnValue='');
+  }
+});
+
+/* ════════ KEYBOARD SHORTCUTS ════════ */
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'){
+    closeDrops();
+    document.querySelectorAll('.modal-overlay.open,.exit-popup.open').forEach(m=>m.classList.remove('open'));
+  }
+});
+</script>
+</body>
+</html>

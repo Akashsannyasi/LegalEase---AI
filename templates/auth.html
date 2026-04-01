@@ -1,0 +1,1285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LegalEase AI — Sign Up / Login</title>
+<link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Outfit:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<style>
+/* ═══════════════════════════════════
+   TOKENS — same as homepage
+═══════════════════════════════════ */
+:root{
+  --bg:       #f5f2eb;
+  --bg2:      #edeae0;
+  --ink:      #12100e;
+  --ink2:     #2a2825;
+  --muted:    #7a7267;
+  --gold:     #b8873f;
+  --gold-lt:  #e8c87a;
+  --gold-dim: rgba(184,135,63,0.1);
+  --red:      #c0392b;
+  --green:    #2d6a4f;
+  --border:   rgba(18,16,14,0.1);
+  --card:     #ffffff;
+  --shadow:   0 4px 40px rgba(18,16,14,0.1);
+}
+
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  font-family:'Outfit',sans-serif;
+  background:var(--bg);
+  color:var(--ink);
+  min-height:100vh;
+  overflow-x:hidden;
+  cursor:none;
+}
+
+/* ── Custom cursor ── */
+#cur{position:fixed;width:8px;height:8px;background:var(--gold);border-radius:50%;pointer-events:none;z-index:9999;transform:translate(-50%,-50%);transition:transform .15s,background .2s}
+#cur-r{position:fixed;width:30px;height:30px;border:1.5px solid rgba(184,135,63,0.5);border-radius:50%;pointer-events:none;z-index:9998;transform:translate(-50%,-50%);transition:width .3s,height .3s,opacity .3s}
+body.ch #cur{transform:translate(-50%,-50%) scale(3);background:transparent;border:1px solid var(--gold)}
+body.ch #cur-r{width:0;height:0;opacity:0}
+
+/* ── Noise ── */
+.noise{position:fixed;inset:0;z-index:9990;pointer-events:none;opacity:.025;
+background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+
+/* ═══════════════════════════════════
+   LAYOUT — Split screen
+═══════════════════════════════════ */
+.auth-layout{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  min-height:100vh;
+}
+
+/* ── Left Panel — Brand Visual ── */
+.left-panel{
+  background:var(--ink);
+  position:relative;
+  overflow:hidden;
+  display:flex;
+  flex-direction:column;
+  justify-content:space-between;
+  padding:48px;
+}
+
+/* Grid background */
+.left-grid{
+  position:absolute;inset:0;
+  background-image:
+    linear-gradient(rgba(184,135,63,0.05) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(184,135,63,0.05) 1px,transparent 1px);
+  background-size:48px 48px;
+  animation:gridDrift 20s linear infinite;
+}
+@keyframes gridDrift{from{background-position:0 0}to{background-position:48px 48px}}
+
+/* Glow orbs */
+.orb{position:absolute;border-radius:50%;filter:blur(80px);pointer-events:none}
+.orb-1{width:400px;height:400px;background:rgba(184,135,63,0.08);top:-100px;right:-100px;animation:orbP 8s ease-in-out infinite}
+.orb-2{width:280px;height:280px;background:rgba(192,57,43,0.05);bottom:80px;left:-60px;animation:orbP 10s ease-in-out 2s infinite}
+@keyframes orbP{0%,100%{transform:scale(1)}50%{transform:scale(1.15)}}
+
+/* Brand top */
+.brand-top{position:relative;z-index:2}
+.brand-logo{
+  display:flex;align-items:center;gap:12px;text-decoration:none;
+  margin-bottom:80px;
+}
+.brand-logo-mark{
+  width:36px;height:36px;background:var(--gold);border-radius:6px;
+  display:flex;align-items:center;justify-content:center;
+  font-family:'JetBrains Mono',monospace;font-size:.75rem;
+  font-weight:500;color:var(--ink);letter-spacing:-1px;
+}
+.brand-logo-name{
+  font-family:'Libre Baskerville',serif;
+  font-size:1.2rem;font-weight:700;color:#f5f2eb;
+}
+.brand-logo-name sup{font-size:.5rem;color:var(--gold);letter-spacing:1px;font-family:'Outfit',sans-serif}
+
+.brand-headline{
+  font-family:'Libre Baskerville',serif;
+  font-size:clamp(1.8rem,2.8vw,2.6rem);
+  font-weight:700;line-height:1.1;
+  letter-spacing:-.8px;color:#f5f2eb;
+  margin-bottom:20px;
+}
+.brand-headline em{font-style:italic;color:var(--gold)}
+
+.brand-sub{
+  font-size:.9rem;color:rgba(245,242,235,0.45);
+  line-height:1.75;max-width:340px;
+}
+
+/* Feature pills */
+.feature-pills{
+  display:flex;flex-direction:column;gap:12px;
+  margin-top:48px;position:relative;z-index:2;
+}
+.fp{
+  display:flex;align-items:center;gap:14px;
+  padding:14px 18px;
+  background:rgba(255,255,255,0.04);
+  border:1px solid rgba(255,255,255,0.07);
+  border-radius:8px;
+  transition:background .3s,border-color .3s;
+}
+.fp:hover{background:rgba(255,255,255,0.06);border-color:rgba(184,135,63,0.2)}
+.fp-icon{
+  width:34px;height:34px;
+  background:rgba(184,135,63,0.12);
+  border:1px solid rgba(184,135,63,0.2);
+  border-radius:6px;
+  display:flex;align-items:center;justify-content:center;
+  color:var(--gold);font-size:.8rem;flex-shrink:0;
+}
+.fp-text strong{display:block;font-size:.82rem;font-weight:600;color:#f5f2eb;margin-bottom:2px}
+.fp-text span{font-size:.72rem;color:rgba(245,242,235,0.4)}
+
+/* Brand bottom */
+.brand-bottom{
+  position:relative;z-index:2;
+  border-top:1px solid rgba(255,255,255,0.06);
+  padding-top:24px;
+  display:flex;align-items:center;justify-content:space-between;
+}
+.brand-bottom-copy{font-size:.68rem;color:rgba(245,242,235,0.25)}
+.brand-bottom-secure{
+  display:flex;align-items:center;gap:6px;
+  font-size:.65rem;color:rgba(245,242,235,0.3);
+}
+.brand-bottom-secure i{color:var(--gold);font-size:.6rem}
+
+/* ═══════════════════════════════════
+   RIGHT PANEL — Auth Forms
+═══════════════════════════════════ */
+.right-panel{
+  background:var(--bg);
+  display:flex;align-items:center;justify-content:center;
+  padding:48px 40px;
+  position:relative;
+}
+
+.auth-box{
+  width:100%;max-width:480px;
+}
+
+/* Tabs */
+.auth-tabs{
+  display:flex;gap:0;
+  background:var(--bg2);
+  border:1px solid var(--border);
+  border-radius:8px;
+  padding:4px;
+  margin-bottom:36px;
+}
+.tab-btn{
+  flex:1;padding:11px;border:none;background:none;
+  font-family:'Outfit',sans-serif;font-size:.82rem;
+  font-weight:600;color:var(--muted);border-radius:6px;
+  cursor:none;transition:all .25s;letter-spacing:.2px;
+}
+.tab-btn.active{
+  background:var(--card);color:var(--ink);
+  box-shadow:0 2px 10px rgba(18,16,14,0.08);
+}
+
+/* Form heading */
+.form-heading{
+  font-family:'Libre Baskerville',serif;
+  font-size:1.7rem;font-weight:700;
+  letter-spacing:-.5px;margin-bottom:6px;
+}
+.form-sub{font-size:.83rem;color:var(--muted);margin-bottom:32px;line-height:1.6}
+.form-sub a{color:var(--gold);text-decoration:none;font-weight:600}
+
+/* Steps indicator (signup) */
+.steps-indicator{
+  display:flex;align-items:center;gap:0;
+  margin-bottom:32px;
+}
+.step-dot{
+  width:28px;height:28px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-size:.7rem;font-weight:700;
+  border:1.5px solid var(--border);
+  background:var(--card);color:var(--muted);
+  position:relative;z-index:1;
+  transition:all .3s;flex-shrink:0;
+}
+.step-dot.active{background:var(--gold);border-color:var(--gold);color:var(--ink)}
+.step-dot.done{background:var(--green);border-color:var(--green);color:#fff}
+.step-line{flex:1;height:1.5px;background:var(--border);transition:background .3s}
+.step-line.done{background:var(--green)}
+.step-label{
+  position:absolute;top:36px;left:50%;transform:translateX(-50%);
+  font-size:.58rem;font-weight:600;letter-spacing:.5px;white-space:nowrap;
+  color:var(--muted);
+}
+.step-dot.active .step-label{color:var(--gold)}
+.step-dot.done .step-label{color:var(--green)}
+
+/* Form panels */
+.form-panel{display:none}
+.form-panel.active{display:block}
+
+/* Input groups */
+.input-row{display:grid;gap:14px;margin-bottom:14px}
+.input-row.cols-2{grid-template-columns:1fr 1fr}
+.input-row.cols-3{grid-template-columns:1fr 1fr 1fr}
+
+.field{display:flex;flex-direction:column;gap:6px}
+.field label{
+  font-size:.72rem;font-weight:700;letter-spacing:.5px;
+  text-transform:uppercase;color:var(--ink2);
+}
+.field label span{color:var(--red);margin-left:2px}
+
+.input-wrap{position:relative}
+.input-wrap i.prefix{
+  position:absolute;left:14px;top:50%;transform:translateY(-50%);
+  color:var(--muted);font-size:.8rem;pointer-events:none;
+}
+
+input[type="text"],
+input[type="email"],
+input[type="tel"],
+input[type="password"],
+input[type="number"]{
+  width:100%;
+  padding:12px 14px 12px 38px;
+  background:var(--card);
+  border:1.5px solid var(--border);
+  border-radius:6px;
+  font-family:'Outfit',sans-serif;
+  font-size:.88rem;color:var(--ink);
+  outline:none;
+  transition:border-color .2s,box-shadow .2s;
+}
+input:focus{
+  border-color:var(--gold);
+  box-shadow:0 0 0 3px rgba(184,135,63,0.1);
+}
+input.error{border-color:var(--red)!important;box-shadow:0 0 0 3px rgba(192,57,43,0.08)!important}
+input.success{border-color:var(--green)!important;box-shadow:0 0 0 3px rgba(45,106,79,0.08)!important}
+input::placeholder{color:#ccc}
+
+/* Password field with toggle */
+.pw-toggle{
+  position:absolute;right:14px;top:50%;transform:translateY(-50%);
+  background:none;border:none;color:var(--muted);
+  font-size:.78rem;cursor:none;padding:0;
+  transition:color .2s;
+}
+.pw-toggle:hover{color:var(--gold)}
+
+/* OTP field special */
+.otp-wrap{
+  display:flex;gap:10px;align-items:center;
+}
+.otp-input-field{
+  flex:1;
+  padding:12px 14px 12px 38px!important;
+  font-family:'JetBrains Mono',monospace!important;
+  font-size:1rem!important;
+  letter-spacing:6px!important;
+  text-align:center;
+}
+.btn-send-otp{
+  background:var(--ink);color:var(--bg);
+  font-family:'Outfit',sans-serif;font-size:.75rem;
+  font-weight:700;letter-spacing:.5px;
+  padding:12px 16px;border:none;border-radius:6px;
+  cursor:none;white-space:nowrap;transition:all .25s;
+  flex-shrink:0;
+}
+.btn-send-otp:hover{background:var(--gold);color:var(--ink)}
+.btn-send-otp:disabled{background:#ddd;color:#aaa;cursor:not-allowed}
+
+/* OTP timer */
+.otp-timer{
+  font-size:.72rem;color:var(--muted);margin-top:6px;
+  display:none;
+}
+.otp-timer.active{display:block}
+.otp-timer span{color:var(--gold);font-weight:700;font-family:'JetBrains Mono',monospace}
+
+/* Verified badge */
+.verified-badge{
+  display:none;align-items:center;gap:6px;
+  font-size:.72rem;font-weight:700;color:var(--green);
+  margin-top:6px;
+}
+.verified-badge.show{display:flex}
+.verified-badge i{font-size:.7rem}
+
+/* Field error message */
+.field-err{
+  font-size:.7rem;color:var(--red);margin-top:4px;
+  display:none;align-items:center;gap:5px;
+}
+.field-err.show{display:flex}
+.field-err i{font-size:.65rem}
+
+/* Password strength */
+.pw-strength{margin-top:8px}
+.pw-strength-bar{
+  height:3px;background:#eee;border-radius:2px;overflow:hidden;margin-bottom:4px;
+}
+.pw-strength-fill{
+  height:100%;border-radius:2px;width:0%;
+  transition:width .4s,background .4s;
+}
+.pw-strength-label{font-size:.65rem;color:var(--muted);font-weight:600}
+
+/* Terms checkbox */
+.terms-check{
+  display:flex;align-items:flex-start;gap:10px;
+  margin:18px 0;
+}
+.terms-check input[type="checkbox"]{
+  width:16px;height:16px;margin-top:2px;
+  accent-color:var(--gold);cursor:none;flex-shrink:0;
+  padding:0;
+}
+.terms-check label{
+  font-size:.78rem;color:var(--muted);line-height:1.55;
+  cursor:none;text-transform:none;letter-spacing:0;font-weight:400;
+}
+.terms-check label a{color:var(--gold);text-decoration:none;font-weight:600}
+
+/* Primary button */
+.btn-primary-auth{
+  width:100%;
+  background:var(--ink);color:var(--bg);
+  font-family:'Outfit',sans-serif;font-size:.88rem;
+  font-weight:700;letter-spacing:.5px;
+  padding:14px;border:none;border-radius:6px;
+  cursor:none;transition:all .25s;
+  display:flex;align-items:center;justify-content:center;gap:10px;
+  margin-top:8px;
+}
+.btn-primary-auth:hover{background:var(--gold);color:var(--ink);transform:translateY(-1px);box-shadow:0 8px 24px rgba(184,135,63,0.3)}
+.btn-primary-auth:disabled{background:#ddd;color:#aaa;transform:none;box-shadow:none}
+
+/* Secondary / outline button */
+.btn-sec-auth{
+  width:100%;
+  background:none;color:var(--ink2);
+  font-family:'Outfit',sans-serif;font-size:.85rem;
+  font-weight:600;
+  padding:12px;border:1.5px solid var(--border);border-radius:6px;
+  cursor:none;transition:all .25s;
+  display:flex;align-items:center;justify-content:center;gap:8px;
+  margin-top:10px;
+}
+.btn-sec-auth:hover{border-color:var(--ink);background:rgba(18,16,14,0.03)}
+
+/* Divider */
+.divider{
+  display:flex;align-items:center;gap:14px;
+  margin:20px 0;font-size:.72rem;color:#ccc;
+}
+.divider::before,.divider::after{
+  content:'';flex:1;height:1px;background:var(--border);
+}
+
+/* Social auth */
+.social-btns{display:flex;gap:10px}
+.btn-social{
+  flex:1;padding:11px;
+  background:var(--card);border:1.5px solid var(--border);
+  border-radius:6px;cursor:none;
+  display:flex;align-items:center;justify-content:center;gap:8px;
+  font-family:'Outfit',sans-serif;font-size:.78rem;font-weight:600;color:var(--ink2);
+  transition:all .2s;
+}
+.btn-social:hover{border-color:var(--ink);background:var(--bg2)}
+.btn-social img{width:16px;height:16px}
+
+/* Alert messages */
+.alert{
+  padding:12px 16px;border-radius:6px;
+  font-size:.82rem;margin-bottom:18px;
+  display:none;align-items:center;gap:10px;
+  animation:alertIn .3s ease;
+}
+@keyframes alertIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:translateY(0)}}
+.alert.show{display:flex}
+.alert-success{background:rgba(45,106,79,0.08);border:1px solid rgba(45,106,79,0.2);color:var(--green)}
+.alert-error{background:rgba(192,57,43,0.08);border:1px solid rgba(192,57,43,0.2);color:var(--red)}
+.alert-info{background:rgba(184,135,63,0.08);border:1px solid rgba(184,135,63,0.2);color:#92650a}
+
+/* Login extras */
+.forgot-link{
+  text-align:right;font-size:.75rem;
+  margin-top:-8px;margin-bottom:16px;
+}
+.forgot-link a{color:var(--gold);text-decoration:none;font-weight:600}
+.forgot-link a:hover{text-decoration:underline}
+
+/* Success screen */
+.success-screen{
+  display:none;text-align:center;padding:20px 0;
+}
+.success-screen.show{display:block}
+.success-icon{
+  width:72px;height:72px;
+  background:rgba(45,106,79,0.1);
+  border:2px solid rgba(45,106,79,0.2);
+  border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-size:1.5rem;color:var(--green);
+  margin:0 auto 20px;
+  animation:successPop .5s cubic-bezier(0.175,0.885,0.32,1.275) forwards;
+}
+@keyframes successPop{from{transform:scale(0);opacity:0}to{transform:scale(1);opacity:1}}
+.success-title{
+  font-family:'Libre Baskerville',serif;
+  font-size:1.5rem;font-weight:700;margin-bottom:10px;
+}
+.success-sub{font-size:.85rem;color:var(--muted);line-height:1.65;max-width:320px;margin:0 auto 28px}
+
+/* Navigation between steps */
+.step-nav{
+  display:flex;gap:12px;margin-top:20px;
+}
+.btn-back{
+  padding:12px 20px;
+  background:none;border:1.5px solid var(--border);
+  color:var(--muted);font-family:'Outfit',sans-serif;
+  font-size:.82rem;font-weight:600;border-radius:6px;
+  cursor:none;transition:all .2s;
+}
+.btn-back:hover{border-color:var(--ink);color:var(--ink)}
+
+/* Progress text */
+.progress-text{
+  font-size:.72rem;color:var(--muted);margin-bottom:20px;
+  display:flex;align-items:center;gap:6px;
+}
+.progress-text::before{
+  content:'';display:inline-block;
+  width:12px;height:1px;background:var(--gold);
+}
+
+/* Responsive */
+@media(max-width:900px){
+  .auth-layout{grid-template-columns:1fr}
+  .left-panel{display:none}
+  .right-panel{padding:32px 20px}
+}
+</style>
+</head>
+<body>
+<div class="noise"></div>
+<div id="cur"></div>
+<div id="cur-r"></div>
+
+<div class="auth-layout">
+
+  <!-- ══ LEFT PANEL — Brand ══ -->
+  <div class="left-panel">
+    <div class="left-grid"></div>
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+
+    <div class="brand-top">
+      <a class="brand-logo" href="index.html">
+        <div class="brand-logo-mark">LE</div>
+        <div class="brand-logo-name">LegalEase<sup>&nbsp;AI</sup></div>
+      </a>
+
+      <h2 class="brand-headline">
+        Your Personal<br>
+        Legal <em>Co-Pilot.</em>
+      </h2>
+      <p class="brand-sub">
+        Join 50,000+ professionals jo har document sign karne se pehle LegalEase use karte hain. Free mein shuru karo — koi credit card nahi chahiye.
+      </p>
+
+      <div class="feature-pills">
+        <div class="fp">
+          <div class="fp-icon"><i class="fas fa-bolt"></i></div>
+          <div class="fp-text">
+            <strong>Instant Analysis</strong>
+            <span>Any legal document — under 30 seconds</span>
+          </div>
+        </div>
+        <div class="fp">
+          <div class="fp-icon"><i class="fas fa-mask"></i></div>
+          <div class="fp-text">
+            <strong>PII Auto-Masking</strong>
+            <span>Your data never leaves secure session</span>
+          </div>
+        </div>
+        <div class="fp">
+          <div class="fp-icon"><i class="fas fa-gift"></i></div>
+          <div class="fp-text">
+            <strong>3 Free Documents / Month</strong>
+            <span>No payment needed — ever</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="brand-bottom">
+      <div class="brand-bottom-copy">© 2026 LegalEase AI</div>
+      <div class="brand-bottom-secure">
+        <i class="fas fa-shield-halved"></i>
+        SOC 2 · ISO 27001 · GDPR
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ RIGHT PANEL — Forms ══ -->
+  <div class="right-panel">
+    <div class="auth-box">
+
+      <!-- Tab Switcher -->
+      <div class="auth-tabs">
+        <button class="tab-btn active" id="tab-signup" onclick="switchTab('signup')">
+          Create Account
+        </button>
+        <button class="tab-btn" id="tab-login" onclick="switchTab('login')">
+          Sign In
+        </button>
+      </div>
+
+      <!-- ════════ SIGNUP FORM ════════ -->
+      <div id="signup-form" class="form-panel active">
+
+        <!-- Step Indicator -->
+        <div class="steps-indicator" id="steps-ind">
+          <div class="step-dot active" id="sd1">
+            1
+            <div class="step-label">Personal</div>
+          </div>
+          <div class="step-line" id="sl1"></div>
+          <div class="step-dot" id="sd2">
+            2
+            <div class="step-label">Contact</div>
+          </div>
+          <div class="step-line" id="sl2"></div>
+          <div class="step-dot" id="sd3">
+            3
+            <div class="step-label">Verify</div>
+          </div>
+          <div class="step-line" id="sl3"></div>
+          <div class="step-dot" id="sd4">
+            4
+            <div class="step-label">Password</div>
+          </div>
+        </div>
+
+        <!-- Alert box -->
+        <div class="alert alert-error" id="signup-alert">
+          <i class="fas fa-circle-exclamation"></i>
+          <span id="signup-alert-msg">Something went wrong.</span>
+        </div>
+        <div class="alert alert-success" id="signup-success-alert">
+          <i class="fas fa-circle-check"></i>
+          <span id="signup-success-msg"></span>
+        </div>
+
+        <!-- ── STEP 1: Personal Info ── -->
+        <div id="step1" class="form-step">
+          <h2 class="form-heading">Tell us about you</h2>
+          <p class="form-sub">Step 1 of 4 — Personal Information</p>
+
+          <div class="input-row cols-2">
+            <div class="field">
+              <label>First Name <span>*</span></label>
+              <div class="input-wrap">
+                <i class="fas fa-user prefix"></i>
+                <input type="text" id="firstName" placeholder="Rahul" autocomplete="given-name">
+              </div>
+              <div class="field-err" id="err-firstName"><i class="fas fa-circle-exclamation"></i><span></span></div>
+            </div>
+            <div class="field">
+              <label>Last Name <span>*</span></label>
+              <div class="input-wrap">
+                <i class="fas fa-user prefix"></i>
+                <input type="text" id="lastName" placeholder="Sharma" autocomplete="family-name">
+              </div>
+              <div class="field-err" id="err-lastName"><i class="fas fa-circle-exclamation"></i><span></span></div>
+            </div>
+          </div>
+
+          <div class="input-row">
+            <div class="field">
+              <label>Middle Name <span style="color:var(--muted);font-weight:400">(Optional)</span></label>
+              <div class="input-wrap">
+                <i class="fas fa-user prefix"></i>
+                <input type="text" id="middleName" placeholder="Kumar" autocomplete="additional-name">
+              </div>
+            </div>
+          </div>
+
+          <button class="btn-primary-auth" onclick="goStep(2)">
+            Continue <i class="fas fa-arrow-right"></i>
+          </button>
+        </div>
+
+        <!-- ── STEP 2: Contact Info ── -->
+        <div id="step2" class="form-step" style="display:none">
+          <h2 class="form-heading">Contact Details</h2>
+          <p class="form-sub">Step 2 of 4 — Email & Mobile Number</p>
+
+          <div class="input-row">
+            <div class="field">
+              <label>Email Address <span>*</span></label>
+              <div class="input-wrap">
+                <i class="fas fa-envelope prefix"></i>
+                <input type="email" id="email" placeholder="rahul@example.com" autocomplete="email">
+              </div>
+              <div class="field-err" id="err-email"><i class="fas fa-circle-exclamation"></i><span></span></div>
+            </div>
+          </div>
+
+          <div class="input-row">
+            <div class="field">
+              <label>Mobile Number <span>*</span></label>
+              <div class="input-wrap" style="display:flex;gap:8px;align-items:center">
+                <div style="position:relative;flex-shrink:0">
+                  <i class="fas fa-phone" style="position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:.8rem;pointer-events:none"></i>
+                  <select id="countryCode" style="padding:12px 12px 12px 34px;background:var(--card);border:1.5px solid var(--border);border-radius:6px;font-family:'Outfit',sans-serif;font-size:.85rem;color:var(--ink);outline:none;cursor:none;appearance:none;width:96px">
+                    <option value="+91">🇮🇳 +91</option>
+                    <option value="+1">🇺🇸 +1</option>
+                    <option value="+44">🇬🇧 +44</option>
+                    <option value="+971">🇦🇪 +971</option>
+                    <option value="+65">🇸🇬 +65</option>
+                  </select>
+                </div>
+                <div style="position:relative;flex:1">
+                  <input type="tel" id="mobile" placeholder="98765 43210" maxlength="10" autocomplete="tel" style="padding-left:14px">
+                </div>
+              </div>
+              <div class="field-err" id="err-mobile"><i class="fas fa-circle-exclamation"></i><span></span></div>
+            </div>
+          </div>
+
+          <div class="step-nav">
+            <button class="btn-back" onclick="goStep(1)"><i class="fas fa-arrow-left"></i> Back</button>
+            <button class="btn-primary-auth" style="flex:1;margin-top:0" onclick="goStep(3)">
+              Continue <i class="fas fa-arrow-right"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- ── STEP 3: Mobile OTP Verify ── -->
+        <div id="step3" class="form-step" style="display:none">
+          <h2 class="form-heading">Verify Mobile</h2>
+          <p class="form-sub" id="otp-sub-text">Step 3 of 4 — We'll send OTP to your number</p>
+
+          <div class="alert alert-info" id="otp-info-alert" style="display:flex;margin-bottom:18px">
+            <i class="fas fa-mobile-screen"></i>
+            <span id="otp-info-text">OTP <strong id="mobile-display"></strong> sent your given moblie number</span>
+          </div>
+
+          <div class="input-row">
+            <div class="field">
+              <label>Enter OTP <span>*</span></label>
+              <div class="otp-wrap">
+                <div class="input-wrap" style="flex:1">
+                  <i class="fas fa-key prefix"></i>
+                  <input type="number" id="otpInput" class="otp-input-field"
+                    placeholder="— — — — — —" maxlength="6" disabled>
+                </div>
+                <button class="btn-send-otp" id="sendOtpBtn" onclick="sendOTP()">
+                  Send OTP
+                </button>
+              </div>
+              <div class="otp-timer" id="otpTimer">
+                Resend in <span id="timerCount">60</span>s &nbsp;·&nbsp;
+                <a href="#" style="color:var(--gold);text-decoration:none;font-weight:600" onclick="resendOTP(event)">Resend</a>
+              </div>
+              <div class="verified-badge" id="mobileVerified">
+                <i class="fas fa-circle-check"></i> Mobile Verified Successfully!
+              </div>
+              <div class="field-err" id="err-otp"><i class="fas fa-circle-exclamation"></i><span></span></div>
+            </div>
+          </div>
+
+          <div class="step-nav" id="otp-nav" style="display:none">
+            <button class="btn-back" onclick="goStep(2)"><i class="fas fa-arrow-left"></i> Back</button>
+            <button class="btn-primary-auth" style="flex:1;margin-top:0" onclick="goStep(4)">
+              Continue <i class="fas fa-arrow-right"></i>
+            </button>
+          </div>
+
+          <button class="btn-sec-auth" onclick="goStep(2)" style="margin-top:12px">
+            <i class="fas fa-arrow-left"></i> Change Number
+          </button>
+        </div>
+
+        <!-- ── STEP 4: Password ── -->
+        <div id="step4" class="form-step" style="display:none">
+          <h2 class="form-heading">Create Password</h2>
+          <p class="form-sub">Step 4 of 4 — Choose a strong password</p>
+
+          <div class="input-row">
+            <div class="field">
+              <label>Password <span>*</span></label>
+              <div class="input-wrap">
+                <i class="fas fa-lock prefix"></i>
+                <input type="password" id="password" placeholder="Min. 8 characters" oninput="checkPwStrength(this.value)">
+                <button class="pw-toggle" onclick="togglePw('password',this)" type="button">
+                  <i class="fas fa-eye"></i>
+                </button>
+              </div>
+              <div class="pw-strength" id="pwStrength" style="display:none">
+                <div class="pw-strength-bar">
+                  <div class="pw-strength-fill" id="pwFill"></div>
+                </div>
+                <div class="pw-strength-label" id="pwLabel">Weak</div>
+              </div>
+              <div class="field-err" id="err-password"><i class="fas fa-circle-exclamation"></i><span></span></div>
+            </div>
+          </div>
+
+          <div class="input-row">
+            <div class="field">
+              <label>Confirm Password <span>*</span></label>
+              <div class="input-wrap">
+                <i class="fas fa-lock prefix"></i>
+                <input type="password" id="confirmPassword" placeholder="Repeat password">
+                <button class="pw-toggle" onclick="togglePw('confirmPassword',this)" type="button">
+                  <i class="fas fa-eye"></i>
+                </button>
+              </div>
+              <div class="field-err" id="err-confirmPassword"><i class="fas fa-circle-exclamation"></i><span></span></div>
+            </div>
+          </div>
+
+          <div class="terms-check">
+            <input type="checkbox" id="termsCheck">
+            <label for="termsCheck">
+              Main agree karta/karti hoon
+              <a href="#">Terms of Service</a> aur
+              <a href="#">Privacy Policy</a> se.
+              Mujhe pata hai ki mera data secure hai aur kabhi sell nahi hoga.
+            </label>
+          </div>
+
+          <div class="step-nav">
+            <button class="btn-back" onclick="goStep(3)"><i class="fas fa-arrow-left"></i> Back</button>
+            <button class="btn-primary-auth" style="flex:1;margin-top:0" onclick="submitSignup()" id="signupSubmitBtn">
+              <i class="fas fa-user-plus"></i> Create Account
+            </button>
+          </div>
+        </div>
+
+        <!-- ── SUCCESS SCREEN ── -->
+        <div class="success-screen" id="signup-success">
+          <div class="success-icon"><i class="fas fa-check"></i></div>
+          <div class="success-title">Welcome aboard! 🎉</div>
+          <p class="success-sub">
+            Aapka account successfully ban gaya. Ab aap apna pehla legal document analyze kar sakte hain — bilkul free!
+          </p>
+          <button class="btn-primary-auth" onclick="window.location.href='index.html'">
+            <i class="fas fa-bolt"></i> Start Analyzing
+          </button>
+          <button class="btn-sec-auth" onclick="switchTab('login')">
+            Sign In Instead
+          </button>
+        </div>
+
+        <!-- Social signup -->
+        <div id="social-signup">
+          <div class="divider">ya social se signup karo</div>
+          <div class="social-btns">
+            <button class="btn-social">
+              <svg width="16" height="16" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>
+              Google
+            </button>
+            <button class="btn-social">
+              <i class="fab fa-apple" style="font-size:.95rem"></i>
+              Apple
+            </button>
+          </div>
+        </div>
+
+      </div>
+      <!-- /signup-form -->
+
+      <!-- ════════ LOGIN FORM ════════ -->
+      <div id="login-form" class="form-panel">
+        <h2 class="form-heading">Welcome back</h2>
+        <p class="form-sub">
+          Apne account mein sign in karo.
+          <br>Naya user? <a href="#" onclick="switchTab('signup')">Sign up karo free mein →</a>
+        </p>
+
+        <div class="alert alert-error" id="login-alert" style="display:none">
+          <i class="fas fa-circle-exclamation"></i>
+          <span id="login-alert-msg">Invalid email or password.</span>
+        </div>
+        <div class="alert alert-success" id="login-success-alert" style="display:none">
+          <i class="fas fa-circle-check"></i>
+          <span>Login successful! Redirecting...</span>
+        </div>
+
+        <div class="input-row">
+          <div class="field">
+            <label>Email Address <span>*</span></label>
+            <div class="input-wrap">
+              <i class="fas fa-envelope prefix"></i>
+              <input type="email" id="loginEmail" placeholder="rahul@example.com" autocomplete="email">
+            </div>
+          </div>
+        </div>
+
+        <div class="input-row" style="margin-bottom:4px">
+          <div class="field">
+            <label>Password <span>*</span></label>
+            <div class="input-wrap">
+              <i class="fas fa-lock prefix"></i>
+              <input type="password" id="loginPassword" placeholder="Your password"
+                onkeydown="if(event.key==='Enter') submitLogin()">
+              <button class="pw-toggle" onclick="togglePw('loginPassword',this)" type="button">
+                <i class="fas fa-eye"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="forgot-link">
+          <a href="#" onclick="showForgot()">Forgot password?</a>
+        </div>
+
+        <button class="btn-primary-auth" onclick="submitLogin()" id="loginBtn">
+          <i class="fas fa-sign-in-alt"></i> Sign In
+        </button>
+
+        <div class="divider">ya social se login karo</div>
+        <div class="social-btns">
+          <button class="btn-social">
+            <svg width="16" height="16" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>
+            Google
+          </button>
+          <button class="btn-social">
+            <i class="fab fa-apple" style="font-size:.95rem"></i>
+            Apple
+          </button>
+        </div>
+
+        <!-- Forgot Password (hidden by default) -->
+        <div id="forgot-section" style="display:none;margin-top:24px;padding-top:20px;border-top:1px solid var(--border)">
+          <div style="font-size:.82rem;font-weight:700;margin-bottom:12px;color:var(--ink2)">
+            <i class="fas fa-key" style="color:var(--gold);margin-right:6px"></i>
+            Reset Password
+          </div>
+          <div class="field" style="margin-bottom:12px">
+            <div class="input-wrap">
+              <i class="fas fa-envelope prefix"></i>
+              <input type="email" id="forgotEmail" placeholder="Apna email likho">
+            </div>
+          </div>
+          <button class="btn-primary-auth" onclick="sendResetEmail()" style="margin-top:0">
+            Send Reset Link
+          </button>
+        </div>
+      </div>
+      <!-- /login-form -->
+
+    </div><!-- /auth-box -->
+  </div><!-- /right-panel -->
+
+</div><!-- /auth-layout -->
+
+<script>
+/* ── Cursor ── */
+let mx=0,my=0,rx=0,ry=0;
+const cur=document.getElementById('cur'),curR=document.getElementById('cur-r');
+document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;cur.style.left=mx+'px';cur.style.top=my+'px'});
+(function loop(){rx+=(mx-rx)*.1;ry+=(my-ry)*.1;curR.style.left=rx+'px';curR.style.top=ry+'px';requestAnimationFrame(loop)})();
+document.querySelectorAll('button,a,input,select,.tab-btn,.fp').forEach(el=>{
+  el.addEventListener('mouseenter',()=>document.body.classList.add('ch'));
+  el.addEventListener('mouseleave',()=>document.body.classList.remove('ch'));
+});
+
+/* ── Tab Switch ── */
+function switchTab(tab){
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  document.querySelectorAll('.form-panel').forEach(f=>f.classList.remove('active'));
+  document.getElementById('tab-'+tab).classList.add('active');
+  document.getElementById(tab+'-form').classList.add('active');
+  hideAlert('signup-alert');hideAlert('login-alert');
+}
+
+/* ── Alert helpers ── */
+function showAlert(id,msg,type='error'){
+  const el=document.getElementById(id);
+  const msgEl=document.getElementById(id+'-msg')||el.querySelector('span');
+  if(msgEl)msgEl.textContent=msg;
+  el.className='alert show alert-'+type;
+}
+function hideAlert(id){
+  const el=document.getElementById(id);
+  if(el)el.classList.remove('show');
+}
+
+/* ── Field error ── */
+function showErr(id,msg){
+  const el=document.getElementById('err-'+id);
+  if(!el)return;
+  el.querySelector('span').textContent=msg;
+  el.classList.add('show');
+  document.getElementById(id)?.classList.add('error');
+}
+function clearErr(id){
+  const el=document.getElementById('err-'+id);
+  if(!el)return;
+  el.classList.remove('show');
+  document.getElementById(id)?.classList.remove('error');
+  document.getElementById(id)?.classList.remove('success');
+}
+
+/* ── Step navigation ── */
+let otpVerified=false;
+let currentStep=1;
+
+function goStep(n){
+  // Validate current step before moving forward
+  if(n>currentStep){
+    if(!validateStep(currentStep))return;
+  }
+
+  // Update step dots
+  for(let i=1;i<=4;i++){
+    const dot=document.getElementById('sd'+i);
+    const line=document.getElementById('sl'+i);
+    dot.classList.remove('active','done');
+    if(line)line.classList.remove('done');
+    if(i<n){dot.classList.add('done');if(line)line.classList.add('done');}
+    else if(i===n)dot.classList.add('active');
+  }
+
+  // Show/hide steps
+  document.querySelectorAll('.form-step').forEach(s=>s.style.display='none');
+  document.getElementById('step'+n).style.display='block';
+
+  // Update mobile display in step 3
+  if(n===3){
+    const code=document.getElementById('countryCode').value;
+    const mob=document.getElementById('mobile').value;
+    document.getElementById('mobile-display').textContent=code+' '+mob;
+  }
+
+  currentStep=n;
+
+  // Social signup hide after step 1
+  const social=document.getElementById('social-signup');
+  if(social)social.style.display=n===1?'block':'none';
+}
+
+function validateStep(s){
+  let valid=true;
+  if(s===1){
+    const fn=document.getElementById('firstName').value.trim();
+    const ln=document.getElementById('lastName').value.trim();
+    clearErr('firstName');clearErr('lastName');
+    if(!fn){showErr('firstName','First name required');valid=false;}
+    else if(fn.length<2){showErr('firstName','Min 2 characters');valid=false;}
+    if(!ln){showErr('lastName','Last name required');valid=false;}
+    else if(ln.length<2){showErr('lastName','Min 2 characters');valid=false;}
+  }
+  if(s===2){
+    const em=document.getElementById('email').value.trim();
+    const mob=document.getElementById('mobile').value.trim();
+    clearErr('email');clearErr('mobile');
+    if(!em){showErr('email','Email required');valid=false;}
+    else if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)){showErr('email','Valid email daalo');valid=false;}
+    if(!mob){showErr('mobile','Mobile number required');valid=false;}
+    else if(!/^\d{10}$/.test(mob)){showErr('mobile','10 digit number daalo');valid=false;}
+  }
+  if(s===3){
+    if(!otpVerified){
+      showErr('otp','Mobile verify karna zaroori hai');
+      valid=false;
+    }
+  }
+  return valid;
+}
+
+/* ── OTP Logic ── */
+let timerInterval=null;
+let demoOTP=''; // In real app this comes from backend
+
+function sendOTP(){
+  const mob=document.getElementById('mobile').value.trim();
+  if(!/^\d{10}$/.test(mob)){
+    showErr('mobile','10 digit number daalo');
+    goStep(2);return;
+  }
+
+  const btn=document.getElementById('sendOtpBtn');
+  btn.disabled=true;
+  btn.textContent='Sending...';
+
+  // Simulate API call
+  setTimeout(()=>{
+    // Generate demo OTP (in real app, backend sends it)
+    demoOTP=Math.floor(100000+Math.random()*900000).toString();
+    console.log('Demo OTP (testing only):', demoOTP); // Remove in production
+
+    btn.textContent='Sent ✓';
+    document.getElementById('otpInput').disabled=false;
+    document.getElementById('otpInput').focus();
+
+    // Start timer
+    startOtpTimer();
+
+    // Show info
+    document.getElementById('otp-sub-text').textContent=
+      'Step 3 of 4 — OTP sent! Abhi enter karo.';
+  },1200);
+}
+
+function startOtpTimer(){
+  let count=60;
+  document.getElementById('otpTimer').classList.add('active');
+  document.getElementById('timerCount').textContent=count;
+  clearInterval(timerInterval);
+  timerInterval=setInterval(()=>{
+    count--;
+    document.getElementById('timerCount').textContent=count;
+    if(count<=0){
+      clearInterval(timerInterval);
+      document.getElementById('otpTimer').classList.remove('active');
+      document.getElementById('sendOtpBtn').disabled=false;
+      document.getElementById('sendOtpBtn').textContent='Resend';
+    }
+  },1000);
+}
+
+function resendOTP(e){
+  e.preventDefault();
+  clearInterval(timerInterval);
+  document.getElementById('sendOtpBtn').disabled=false;
+  document.getElementById('sendOtpBtn').textContent='Send OTP';
+  document.getElementById('otpInput').value='';
+  document.getElementById('otpInput').disabled=true;
+  document.getElementById('mobileVerified').classList.remove('show');
+  document.getElementById('otp-nav').style.display='none';
+  otpVerified=false;
+  sendOTP();
+}
+
+// Auto-verify when 6 digits entered
+document.addEventListener('DOMContentLoaded',()=>{
+  document.getElementById('otpInput').addEventListener('input',function(){
+    const val=this.value.replace(/\D/g,'').substring(0,6);
+    this.value=val;
+    clearErr('otp');
+
+    if(val.length===6){
+      // Verify OTP
+      if(val===demoOTP || val==='123456'){ // 123456 for testing
+        this.classList.add('success');
+        this.classList.remove('error');
+        document.getElementById('mobileVerified').classList.add('show');
+        document.getElementById('otp-nav').style.display='flex';
+        clearInterval(timerInterval);
+        document.getElementById('otpTimer').classList.remove('active');
+        otpVerified=true;
+      } else {
+        this.classList.add('error');
+        this.classList.remove('success');
+        showErr('otp','Invalid OTP. Try again.');
+        setTimeout(()=>{this.value='';this.classList.remove('error');clearErr('otp');},1500);
+      }
+    }
+  });
+});
+
+/* ── Password Strength ── */
+function checkPwStrength(pw){
+  const wrap=document.getElementById('pwStrength');
+  const fill=document.getElementById('pwFill');
+  const label=document.getElementById('pwLabel');
+  if(!pw){wrap.style.display='none';return;}
+  wrap.style.display='block';
+
+  let score=0;
+  if(pw.length>=8)score++;
+  if(pw.length>=12)score++;
+  if(/[A-Z]/.test(pw))score++;
+  if(/[0-9]/.test(pw))score++;
+  if(/[^A-Za-z0-9]/.test(pw))score++;
+
+  const levels=[
+    {w:'20%',bg:'#ef4444',txt:'Too Weak'},
+    {w:'40%',bg:'#f97316',txt:'Weak'},
+    {w:'60%',bg:'#eab308',txt:'Fair'},
+    {w:'80%',bg:'#84cc16',txt:'Strong'},
+    {w:'100%',bg:' #22c55e',txt:'Very Strong'}
+  ];
+  const l=levels[Math.min(score,4)];
+  fill.style.width=l.w;fill.style.background=l.bg;
+  label.textContent=l.txt;label.style.color=l.bg;
+}
+
+/* ── Password Toggle ── */
+function togglePw(id,btn){
+  const input=document.getElementById(id);
+  const icon=btn.querySelector('i');
+  if(input.type==='password'){
+    input.type='text';
+    icon.className='fas fa-eye-slash';
+  } else {
+    input.type='password';
+    icon.className='fas fa-eye';
+  }
+}
+
+/* ── Submit Signup ── */
+function submitSignup(){
+  clearErr('password');clearErr('confirmPassword');
+  const pw=document.getElementById('password').value;
+  const cpw=document.getElementById('confirmPassword').value;
+  const terms=document.getElementById('termsCheck').checked;
+
+  let valid=true;
+  if(!pw||pw.length<8){showErr('password','Min 8 characters required');valid=false;}
+  if(!cpw){showErr('confirmPassword','Please confirm password');valid=false;}
+  else if(pw!==cpw){showErr('confirmPassword','Passwords do not match');valid=false;}
+  if(!terms){
+    showAlert('signup-alert','Terms & Privacy Policy accept karna zaroori hai');
+    return;
+  }
+  if(!valid)return;
+
+  const btn=document.getElementById('signupSubmitBtn');
+  btn.disabled=true;
+  btn.innerHTML='<i class="fas fa-spinner fa-spin"></i> Creating Account...';
+
+  // Collect all data
+  const userData={
+    firstName:document.getElementById('firstName').value.trim(),
+    middleName:document.getElementById('middleName').value.trim(),
+    lastName:document.getElementById('lastName').value.trim(),
+    email:document.getElementById('email').value.trim(),
+    mobile:document.getElementById('countryCode').value+document.getElementById('mobile').value.trim(),
+    password:pw
+  };
+
+  console.log('Signup data (send to backend):', {...userData, password:'[HIDDEN]'});
+
+  // Simulate API call — replace with real fetch to your backend
+  setTimeout(()=>{
+    /* Real API call:
+    fetch('http://localhost:8000/api/v1/auth/signup', {
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify(userData)
+    }).then(r=>r.json()).then(data=>{...})
+    */
+
+    // Show success
+    document.getElementById('steps-ind').style.display='none';
+    document.querySelectorAll('.form-step').forEach(s=>s.style.display='none');
+    document.getElementById('social-signup').style.display='none';
+    document.getElementById('signup-alert').style.display='none';
+    document.getElementById('signup-success').classList.add('show');
+
+    btn.disabled=false;
+    btn.innerHTML='<i class="fas fa-user-plus"></i> Create Account';
+  },2000);
+}
+
+/* ── Submit Login ── */
+function submitLogin(){
+  hideAlert('login-alert');
+  const email=document.getElementById('loginEmail').value.trim();
+  const pw=document.getElementById('loginPassword').value;
+
+  if(!email||!pw){
+    showAlert('login-alert','Email aur password dono required hain');
+    return;
+  }
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){
+    showAlert('login-alert','Valid email address daalo');
+    return;
+  }
+
+  const btn=document.getElementById('loginBtn');
+  btn.disabled=true;
+  btn.innerHTML='<i class="fas fa-spinner fa-spin"></i> Signing In...';
+
+  // Simulate API — replace with real fetch
+  setTimeout(()=>{
+    /* Real API:
+    fetch('http://localhost:8000/api/v1/auth/login', {
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({email,password:pw})
+    }).then(r=>r.json()).then(data=>{
+      if(data.success){
+        localStorage.setItem('token', data.token);
+        window.location.href='index.html';
+      } else {
+        showAlert('login-alert', data.message||'Login failed');
+      }
+    })
+    */
+
+    // Demo: show success
+    document.getElementById('login-success-alert').style.display='flex';
+    setTimeout(()=>{
+      window.location.href='index.html'; // Redirect to homepage
+    },1500);
+
+    btn.disabled=false;
+    btn.innerHTML='<i class="fas fa-sign-in-alt"></i> Sign In';
+  },1500);
+}
+
+/* ── Forgot Password ── */
+function showForgot(){
+  const s=document.getElementById('forgot-section');
+  s.style.display=s.style.display==='none'?'block':'none';
+}
+
+function sendResetEmail(){
+  const email=document.getElementById('forgotEmail').value.trim();
+  if(!email){alert('Email daalo');return;}
+  alert('Reset link bhej diya: '+email+'\n(Check your inbox)');
+}
+
+/* ── Input live validation ── */
+document.addEventListener('DOMContentLoaded',()=>{
+  const fields={
+    firstName:v=>v.length>=2,
+    lastName:v=>v.length>=2,
+    email:v=>/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v),
+    mobile:v=>/^\d{10}$/.test(v)
+  };
+  Object.entries(fields).forEach(([id,fn])=>{
+    const el=document.getElementById(id);
+    if(!el)return;
+    el.addEventListener('blur',()=>{
+      if(el.value&&fn(el.value)){
+        el.classList.add('success');
+        el.classList.remove('error');
+        clearErr(id);
+      }
+    });
+    el.addEventListener('input',()=>{
+      if(el.classList.contains('error')&&fn(el.value.trim())){
+        el.classList.remove('error');
+        el.classList.add('success');
+        clearErr(id);
+      }
+    });
+  });
+});
+</script>
+</body>
+</html>

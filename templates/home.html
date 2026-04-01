@@ -1,0 +1,1751 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LegalEase AI — Understand Before You Sign</title>
+<link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Outfit:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<style>
+/* ════════════════════════════════════════
+   TOKENS
+════════════════════════════════════════ */
+:root{
+  --bg:       #f5f2eb;   /* warm cream */
+  --bg2:      #edeae0;
+  --ink:      #12100e;
+  --ink2:     #2a2825;
+  --muted:    #7a7267;
+  --gold:     #b8873f;
+  --gold-lt:  #e8c87a;
+  --red:      #c0392b;
+  --green:    #2d6a4f;
+  --border:   rgba(18,16,14,0.1);
+  --card:     #ffffff;
+  --shadow:   0 2px 40px rgba(18,16,14,0.08);
+}
+
+/* ════════════════════════════════════════
+   RESET
+════════════════════════════════════════ */
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  font-family:'Outfit',sans-serif;
+  background:var(--bg);
+  color:var(--ink);
+  overflow-x:hidden;
+  cursor:none;
+}
+
+/* ── Custom cursor ── */
+#cur{position:fixed;width:8px;height:8px;background:var(--gold);border-radius:50%;pointer-events:none;z-index:9999;transform:translate(-50%,-50%);transition:transform .15s,background .2s}
+#cur-r{position:fixed;width:32px;height:32px;border:1.5px solid var(--gold);border-radius:50%;pointer-events:none;z-index:9998;transform:translate(-50%,-50%);transition:width .3s,height .3s,opacity .3s;opacity:.5}
+body.ch #cur{transform:translate(-50%,-50%) scale(3);background:transparent;border:1px solid var(--gold)}
+body.ch #cur-r{width:0;height:0;opacity:0}
+
+/* ── Noise texture ── */
+.noise{position:fixed;inset:0;z-index:9990;pointer-events:none;opacity:.025;
+background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+
+/* ════════════════════════════════════════
+   NAV
+════════════════════════════════════════ */
+nav{
+  position:fixed;top:0;left:0;right:0;z-index:500;
+  padding:0;
+  background:rgba(245,242,235,.92);
+  backdrop-filter:blur(20px);
+  border-bottom:1px solid var(--border);
+  transition:box-shadow .3s;
+}
+nav.scrolled{box-shadow:0 4px 30px rgba(18,16,14,.06)}
+.nav-wrap{
+  max-width:1280px;margin:0 auto;padding:0 48px;
+  display:grid;grid-template-columns:1fr auto 1fr;
+  align-items:center;height:68px;
+}
+.logo{
+  font-family:'Libre Baskerville',serif;
+  font-size:1.25rem;font-weight:700;color:var(--ink);
+  text-decoration:none;display:flex;align-items:center;gap:10px;
+}
+.logo-mark{
+  width:30px;height:30px;background:var(--ink);border-radius:4px;
+  display:flex;align-items:center;justify-content:center;
+  font-family:'JetBrains Mono',monospace;font-size:.7rem;color:var(--bg);
+  font-weight:500;letter-spacing:-1px;
+}
+.nav-center{display:flex;gap:36px;align-items:center;justify-content:center}
+.nav-center a{
+  font-size:.78rem;font-weight:600;letter-spacing:.5px;
+  color:var(--muted);text-decoration:none;transition:color .2s;
+}
+.nav-center a:hover{color:var(--ink)}
+.nav-right{display:flex;gap:10px;align-items:center;justify-content:flex-end}
+.btn-n-ghost{
+  background:none;border:1.5px solid var(--border);
+  color:var(--ink2);font-family:'Outfit',sans-serif;
+  font-size:.78rem;font-weight:600;padding:8px 20px;border-radius:3px;
+  cursor:none;transition:all .2s;
+}
+.btn-n-ghost:hover{border-color:var(--gold);color:var(--gold)}
+.btn-n-solid{
+  background:var(--ink);color:var(--bg);
+  font-family:'Outfit',sans-serif;font-size:.78rem;font-weight:700;
+  padding:9px 22px;border:none;border-radius:3px;cursor:none;
+  transition:all .2s;letter-spacing:.3px;
+}
+.btn-n-solid:hover{background:var(--ink2);transform:translateY(-1px);box-shadow:0 6px 20px rgba(18,16,14,.2)}
+
+/* ════════════════════════════════════════
+   HERO — EDITORIAL SPLIT
+════════════════════════════════════════ */
+.hero{
+  min-height:100vh;
+  padding:120px 0 0;
+  position:relative;overflow:hidden;
+  display:flex;flex-direction:column;
+}
+.hero-main{
+  max-width:1280px;margin:0 auto;padding:0 48px;
+  flex:1;display:grid;grid-template-columns:1.1fr 1fr;
+  gap:60px;align-items:center;padding-bottom:80px;
+}
+
+/* Large serif number backdrop */
+.hero-backdrop-num{
+  position:absolute;
+  font-family:'Libre Baskerville',serif;
+  font-size:clamp(18rem,28vw,32rem);
+  font-weight:700;color:rgba(18,16,14,.03);
+  line-height:1;top:40px;left:-40px;
+  pointer-events:none;user-select:none;
+  letter-spacing:-10px;
+}
+
+.hero-eyebrow{
+  display:inline-flex;align-items:center;gap:8px;
+  font-size:.68rem;font-weight:700;letter-spacing:2.5px;
+  text-transform:uppercase;color:var(--gold);margin-bottom:24px;
+}
+.eyebrow-line{width:24px;height:1.5px;background:var(--gold)}
+
+h1.h1{
+  font-family:'Libre Baskerville',serif;
+  font-size:clamp(2.8rem,4.5vw,4.2rem);
+  font-weight:700;line-height:1.06;
+  letter-spacing:-1.5px;margin-bottom:28px;
+  color:var(--ink);
+}
+h1.h1 em{font-style:italic;color:var(--gold)}
+h1.h1 .strike{
+  position:relative;display:inline-block;
+  color:var(--muted);
+}
+h1.h1 .strike::after{
+  content:'';position:absolute;
+  left:0;top:52%;width:100%;height:2px;
+  background:var(--red);transform:rotate(-2deg);
+}
+
+.hero-sub{
+  font-size:1rem;color:var(--muted);line-height:1.8;
+  max-width:440px;margin-bottom:44px;font-weight:400;
+}
+
+.hero-ctas{display:flex;align-items:center;gap:18px;flex-wrap:wrap;margin-bottom:48px}
+.btn-hero-main{
+  background:var(--ink);color:var(--bg);
+  font-family:'Outfit',sans-serif;font-size:.88rem;font-weight:700;
+  padding:14px 34px;border:none;border-radius:3px;cursor:none;
+  transition:all .25s;letter-spacing:.3px;
+  display:flex;align-items:center;gap:10px;
+}
+.btn-hero-main:hover{background:var(--gold);transform:translateY(-2px);box-shadow:0 10px 30px rgba(184,135,63,.3)}
+.btn-hero-sec{
+  background:none;border:1.5px solid var(--border);
+  color:var(--ink2);font-family:'Outfit',sans-serif;
+  font-size:.85rem;font-weight:600;padding:13px 24px;
+  border-radius:3px;cursor:none;transition:all .2s;
+}
+.btn-hero-sec:hover{border-color:var(--ink);background:var(--bg2)}
+
+.hero-trust{
+  display:flex;align-items:center;gap:16px;
+  font-size:.75rem;color:var(--muted);
+}
+.trust-avatars{display:flex}
+.trust-av{
+  width:28px;height:28px;border-radius:50%;
+  border:2px solid var(--bg);
+  background:var(--ink2);
+  display:flex;align-items:center;justify-content:center;
+  font-size:.62rem;font-weight:700;color:var(--bg);
+  margin-left:-8px;
+}
+.trust-av:first-child{margin-left:0}
+.trust-stars{color:var(--gold);font-size:.65rem}
+
+/* ── Hero Right: Scanning Visual ── */
+.scan-visual{position:relative}
+.scan-card{
+  background:var(--card);
+  border:1px solid var(--border);
+  border-radius:8px;
+  overflow:hidden;
+  box-shadow:0 24px 80px rgba(18,16,14,.12);
+  animation:hfloat 6s ease-in-out infinite;
+}
+@keyframes hfloat{0%,100%{transform:translateY(0) rotate(.3deg)}50%{transform:translateY(-12px) rotate(-.3deg)}}
+
+.sc-top{
+  background:var(--ink);padding:16px 20px;
+  display:flex;align-items:center;gap:12px;
+}
+.sc-dots{display:flex;gap:6px}
+.sc-d{width:10px;height:10px;border-radius:50%}
+.sc-filename{font-family:'JetBrains Mono',monospace;font-size:.7rem;color:#888;flex:1;text-align:center}
+.sc-live{font-size:.62rem;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;
+color:#4ade80;display:flex;align-items:center;gap:4px}
+.sc-live::before{content:'';width:5px;height:5px;background:#4ade80;border-radius:50%;animation:blink 1.5s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
+
+.sc-body{padding:24px}
+
+/* Scan line animation */
+.scan-wrap{position:relative;overflow:hidden;border-radius:4px}
+.scan-line{
+  position:absolute;left:0;right:0;height:2px;
+  background:linear-gradient(90deg,transparent,rgba(184,135,63,.6),transparent);
+  animation:scanMove 2.5s ease-in-out infinite;z-index:2;
+}
+@keyframes scanMove{0%{top:0;opacity:1}100%{top:100%;opacity:0}}
+
+.doc-text-block{
+  font-family:'JetBrains Mono',monospace;font-size:.68rem;
+  line-height:1.9;color:#888;padding:16px;
+  background:rgba(18,16,14,.02);border-radius:4px;
+}
+.doc-text-block .highlight{
+  background:rgba(184,135,63,.15);color:var(--ink);
+  border-radius:2px;padding:1px 3px;
+}
+.doc-text-block .flag{
+  background:rgba(192,57,43,.1);color:var(--red);
+  border-radius:2px;padding:1px 3px;text-decoration:underline;
+  text-decoration-style:wavy;text-decoration-color:var(--red);
+}
+
+.risk-meter{
+  margin-top:18px;padding:14px 16px;
+  background:rgba(184,135,63,.06);
+  border:1px solid rgba(184,135,63,.15);
+  border-radius:6px;
+}
+.rm-label{font-size:.65rem;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);margin-bottom:8px;display:flex;justify-content:space-between}
+.rm-bar{height:6px;background:rgba(18,16,14,.08);border-radius:3px;overflow:hidden}
+.rm-fill{height:100%;border-radius:3px;width:62%;background:linear-gradient(90deg,var(--green),var(--gold-lt),var(--gold));animation:rmPulse 2s ease-in-out infinite alternate}
+@keyframes rmPulse{from{opacity:.8}to{opacity:1}}
+.rm-tags{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.rm-tag{font-size:.6rem;font-weight:700;letter-spacing:.8px;text-transform:uppercase;padding:3px 8px;border-radius:2px}
+.tag-warn{background:rgba(251,191,36,.1);color:#d97706;border:1px solid rgba(251,191,36,.2)}
+.tag-ok{background:rgba(45,106,79,.1);color:var(--green);border:1px solid rgba(45,106,79,.2)}
+.tag-flag{background:rgba(192,57,43,.1);color:var(--red);border:1px solid rgba(192,57,43,.2)}
+
+/* floating mini cards */
+.flt{
+  position:absolute;background:var(--card);
+  border:1px solid var(--border);border-radius:6px;
+  padding:12px 16px;font-size:.72rem;
+  box-shadow:0 12px 40px rgba(18,16,14,.1);
+}
+.flt-1{top:-20px;right:-30px;animation:hfloat 5s ease-in-out .5s infinite}
+.flt-2{bottom:30px;left:-40px;animation:hfloat 5.5s ease-in-out 1s infinite}
+.flt-big{font-family:'Libre Baskerville',serif;font-size:1.6rem;font-weight:700;color:var(--gold)}
+.flt-lbl{color:var(--muted);font-size:.65rem;margin-top:1px}
+
+/* ── Hero Bottom: Stats bar ── */
+.hero-stats-bar{
+  border-top:1px solid var(--border);
+  background:var(--bg2);
+}
+.hsb-inner{
+  max-width:1280px;margin:0 auto;padding:0 48px;
+  display:grid;grid-template-columns:repeat(4,1fr);
+}
+.hsb-item{
+  padding:28px 0;
+  border-right:1px solid var(--border);
+  text-align:center;
+  transition:background .2s;
+}
+.hsb-item:last-child{border-right:none}
+.hsb-item:hover{background:rgba(18,16,14,.02)}
+.hsb-num{
+  font-family:'Libre Baskerville',serif;
+  font-size:2rem;font-weight:700;color:var(--ink);
+}
+.hsb-num .unit{font-size:1.2rem;color:var(--gold)}
+.hsb-lbl{font-size:.72rem;color:var(--muted);margin-top:4px;font-weight:500}
+
+/* ════════════════════════════════════════
+   LOGO WALL
+════════════════════════════════════════ */
+.logowall{border-bottom:1px solid var(--border);padding:48px 0;background:var(--card)}
+.lw-inner{max-width:1280px;margin:0 auto;padding:0 48px}
+.lw-label{font-size:.68rem;font-weight:700;letter-spacing:2.5px;text-transform:uppercase;color:var(--muted);text-align:center;margin-bottom:32px}
+.lw-logos{display:flex;align-items:center;justify-content:center;gap:56px;flex-wrap:wrap}
+.lw-logo{
+  font-family:'Libre Baskerville',serif;font-size:1rem;
+  font-weight:700;color:rgba(18,16,14,.2);
+  transition:color .3s;letter-spacing:-.3px;
+}
+.lw-logo:hover{color:rgba(18,16,14,.5)}
+
+/* ════════════════════════════════════════
+   SECTION BASE
+════════════════════════════════════════ */
+.sec{padding:120px 0}
+.sec-inner{max-width:1280px;margin:0 auto;padding:0 48px}
+.sec-cream{background:var(--bg)}
+.sec-white{background:var(--card)}
+.sec-dark{background:var(--ink);color:var(--bg)}
+
+.sec-ey{
+  font-size:.68rem;font-weight:700;letter-spacing:2.5px;
+  text-transform:uppercase;color:var(--gold);
+  display:flex;align-items:center;gap:10px;margin-bottom:16px;
+}
+.sec-ey::before{content:'';width:24px;height:1.5px;background:var(--gold)}
+.sec-dark .sec-ey{color:var(--gold-lt)}
+.sec-dark .sec-ey::before{background:var(--gold-lt)}
+
+h2.sh{
+  font-family:'Libre Baskerville',serif;
+  font-size:clamp(2rem,3.5vw,3rem);
+  font-weight:700;line-height:1.1;
+  letter-spacing:-.8px;
+}
+h2.sh em{font-style:italic;color:var(--gold)}
+.sec-dark h2.sh em{color:var(--gold-lt)}
+
+.sec-body{font-size:.95rem;color:var(--muted);line-height:1.8;max-width:500px;margin-top:16px}
+.sec-dark .sec-body{color:rgba(245,242,235,.55)}
+
+/* ════════════════════════════════════════
+   BEFORE / AFTER COMPARE
+════════════════════════════════════════ */
+.compare-wrap{
+  margin-top:64px;position:relative;
+  background:var(--card);border:1px solid var(--border);
+  border-radius:8px;overflow:hidden;
+  box-shadow:var(--shadow);
+}
+.compare-header{
+  display:grid;grid-template-columns:1fr 1fr;
+  border-bottom:1px solid var(--border);
+}
+.ch-tab{
+  padding:16px 28px;font-size:.72rem;font-weight:700;letter-spacing:1.5px;
+  text-transform:uppercase;display:flex;align-items:center;gap:8px;
+}
+.ch-tab:first-child{border-right:1px solid var(--border);color:var(--red);background:rgba(192,57,43,.03)}
+.ch-tab:last-child{color:var(--green);background:rgba(45,106,79,.03)}
+
+.compare-body{display:grid;grid-template-columns:1fr 1fr}
+.cb-left{
+  padding:36px 32px;
+  border-right:1px solid var(--border);
+  font-family:'JetBrains Mono',monospace;
+  font-size:.78rem;line-height:1.9;color:#999;
+  background:rgba(192,57,43,.015);
+}
+.cb-right{padding:36px 32px;background:rgba(45,106,79,.02)}
+.cb-item{
+  display:flex;gap:12px;align-items:flex-start;
+  font-size:.85rem;line-height:1.65;color:var(--ink2);
+  margin-bottom:18px;
+}
+.cb-item:last-child{margin-bottom:0}
+.cb-ico{
+  width:20px;height:20px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-size:.58rem;flex-shrink:0;margin-top:1px;
+}
+.ico-ok{background:rgba(45,106,79,.12);color:var(--green)}
+.ico-warn{background:rgba(192,57,43,.12);color:var(--red)}
+
+.cb-badge{
+  display:inline-flex;align-items:center;gap:6px;
+  padding:5px 12px;border-radius:3px;font-size:.65rem;
+  font-weight:700;letter-spacing:1px;text-transform:uppercase;margin-top:8px;
+}
+.badge-risk-high{background:rgba(192,57,43,.1);color:var(--red);border:1px solid rgba(192,57,43,.15)}
+.badge-risk-ok{background:rgba(45,106,79,.1);color:var(--green);border:1px solid rgba(45,106,79,.15)}
+
+/* ════════════════════════════════════════
+   HOW IT WORKS — TIMELINE
+════════════════════════════════════════ */
+.hiw-timeline{
+  margin-top:72px;
+  position:relative;
+  display:flex;flex-direction:column;gap:0;
+}
+.hiw-timeline::before{
+  content:'';position:absolute;
+  left:39px;top:20px;bottom:20px;width:1px;
+  background:linear-gradient(to bottom,transparent,var(--border) 10%,var(--border) 90%,transparent);
+}
+.hiw-row{
+  display:grid;grid-template-columns:80px 1fr;
+  gap:0;align-items:stretch;
+}
+.hiw-left{
+  display:flex;flex-direction:column;align-items:center;
+  padding-top:8px;
+}
+.hiw-num{
+  width:40px;height:40px;
+  background:var(--ink);border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-family:'Libre Baskerville',serif;
+  font-size:.9rem;font-weight:700;color:var(--bg);
+  flex-shrink:0;z-index:1;position:relative;
+  transition:background .3s,box-shadow .3s;
+}
+.hiw-row:hover .hiw-num{background:var(--gold);box-shadow:0 0 0 6px rgba(184,135,63,.15)}
+.hiw-right{
+  padding:8px 0 56px 36px;
+  border-bottom:1px solid var(--border);
+}
+.hiw-row:last-child .hiw-right{border-bottom:none}
+.hiw-tag{font-size:.65rem;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--gold);margin-bottom:6px}
+.hiw-title{font-size:1.05rem;font-weight:700;letter-spacing:-.2px;margin-bottom:10px}
+.hiw-desc{font-size:.87rem;color:var(--muted);line-height:1.75;max-width:560px}
+
+.hiw-detail{
+  margin-top:14px;padding:14px 18px;
+  background:var(--bg);border-radius:4px;
+  font-family:'JetBrains Mono',monospace;
+  font-size:.72rem;color:var(--muted);line-height:1.7;
+  border-left:2px solid var(--gold);
+}
+.hiw-detail .dval{color:var(--ink)}
+
+/* ════════════════════════════════════════
+   LIVE DEMO
+════════════════════════════════════════ */
+.demo-outer{
+  background:var(--ink);
+  padding:100px 0;position:relative;overflow:hidden;
+}
+.demo-outer::before{
+  content:'';position:absolute;
+  width:700px;height:700px;border-radius:50%;
+  background:radial-gradient(circle,rgba(184,135,63,.06) 0%,transparent 70%);
+  top:-200px;right:-200px;pointer-events:none;
+}
+.demo-grid{
+  display:grid;grid-template-columns:1fr 1fr;
+  gap:24px;margin-top:56px;
+}
+.demo-pane{
+  background:rgba(255,255,255,.04);
+  border:1px solid rgba(255,255,255,.08);
+  border-radius:6px;overflow:hidden;
+}
+.dp-head{
+  padding:14px 20px;border-bottom:1px solid rgba(255,255,255,.06);
+  display:flex;align-items:center;gap:10px;
+  background:rgba(255,255,255,.03);
+}
+.dp-title{font-size:.72rem;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:#888}
+.dp-live{margin-left:auto;font-size:.62rem;font-weight:700;letter-spacing:1px;text-transform:uppercase;
+color:#4ade80;display:flex;align-items:center;gap:4px}
+.dp-live::before{content:'';width:5px;height:5px;background:#4ade80;border-radius:50%;animation:blink 1.5s infinite}
+.dp-body{padding:24px}
+#ai-input{
+  width:100%;height:190px;
+  background:rgba(255,255,255,.03);
+  border:1px solid rgba(255,255,255,.08);
+  border-radius:4px;color:#ccc;
+  font-family:'Outfit',sans-serif;font-size:.85rem;
+  line-height:1.7;padding:16px;resize:none;outline:none;
+  transition:border-color .2s;
+}
+#ai-input:focus{border-color:rgba(184,135,63,.4)}
+#ai-input::placeholder{color:#444}
+.demo-act{display:flex;gap:10px;margin-top:14px}
+.btn-ai-go{
+  flex:1;background:var(--gold);color:var(--ink);
+  font-family:'Outfit',sans-serif;font-size:.8rem;
+  font-weight:700;letter-spacing:.8px;text-transform:uppercase;
+  padding:12px;border:none;border-radius:3px;cursor:none;
+  transition:all .2s;
+}
+.btn-ai-go:hover{background:var(--gold-lt)}
+.btn-ai-go:disabled{background:#333;color:#666;cursor:not-allowed}
+.btn-ai-clr{
+  background:none;border:1px solid rgba(255,255,255,.1);
+  color:#888;font-family:'Outfit',sans-serif;
+  font-size:.78rem;padding:12px 18px;border-radius:3px;cursor:none;
+  transition:all .2s;
+}
+.btn-ai-clr:hover{border-color:#888;color:#ccc}
+#ai-out{min-height:190px;font-size:.85rem;line-height:1.7;color:#bbb}
+.out-ph{display:flex;flex-direction:column;align-items:center;justify-content:center;height:190px;color:#333;gap:10px;text-align:center;font-size:.8rem}
+.out-ph i{font-size:1.4rem}
+.thinking{display:flex;align-items:center;gap:6px;padding:20px 0}
+.thinking span{width:6px;height:6px;background:var(--gold);border-radius:50%;animation:thi 1.2s ease-in-out infinite}
+.thinking span:nth-child(2){animation-delay:.2s}
+.thinking span:nth-child(3){animation-delay:.4s}
+@keyframes thi{0%,60%,100%{transform:translateY(0);opacity:.4}30%{transform:translateY(-8px);opacity:1}}
+.o-item{display:flex;gap:12px;align-items:flex-start;margin-bottom:14px;padding-bottom:14px;border-bottom:1px solid rgba(255,255,255,.05);animation:fdin .4s ease forwards}
+.o-item:last-child{border-bottom:none;margin-bottom:0;padding-bottom:0}
+@keyframes fdin{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+.o-ico{width:20px;height:20px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.55rem;flex-shrink:0;margin-top:1px}
+.o-ok{background:rgba(45,106,79,.2);color:#4ade80}
+.o-warn{background:rgba(251,191,36,.15);color:#fbbf24}
+.o-bad{background:rgba(192,57,43,.2);color:#f87171}
+.risk-pill{
+  display:inline-flex;align-items:center;gap:5px;
+  padding:4px 10px;border-radius:3px;
+  font-size:.65rem;font-weight:700;letter-spacing:1px;text-transform:uppercase;
+  margin-top:6px;
+}
+.rp-low{background:rgba(45,106,79,.2);color:#4ade80;border:1px solid rgba(45,106,79,.3)}
+.rp-med{background:rgba(251,191,36,.15);color:#fbbf24;border:1px solid rgba(251,191,36,.2)}
+.rp-high{background:rgba(192,57,43,.2);color:#f87171;border:1px solid rgba(192,57,43,.3)}
+
+/* ════════════════════════════════════════
+   COMPARISON TABLE
+════════════════════════════════════════ */
+.cmp-table{
+  margin-top:64px;
+  background:var(--card);border:1px solid var(--border);
+  border-radius:8px;overflow:hidden;box-shadow:var(--shadow);
+}
+.ct-head{
+  display:grid;grid-template-columns:2fr 1fr 1fr 1fr;
+  background:var(--ink);color:var(--bg);
+}
+.ct-hcell{padding:18px 24px;font-size:.72rem;font-weight:700;letter-spacing:1.5px;text-transform:uppercase}
+.ct-hcell.featured{color:var(--gold-lt)}
+.ct-row{
+  display:grid;grid-template-columns:2fr 1fr 1fr 1fr;
+  border-top:1px solid var(--border);
+  transition:background .2s;
+}
+.ct-row:hover{background:rgba(184,135,63,.02)}
+.ct-cell{padding:16px 24px;font-size:.85rem;display:flex;align-items:center}
+.ct-cell.label{font-weight:600;color:var(--ink2)}
+.ct-cell.featured{background:rgba(184,135,63,.04)}
+.ct-yes{color:var(--green)}
+.ct-no{color:rgba(18,16,14,.2)}
+.ct-partial{color:#d97706}
+
+/* ════════════════════════════════════════
+   RISK SCANNER VISUAL
+════════════════════════════════════════ */
+.scanner-section{background:var(--bg2)}
+.scanner-grid{
+  display:grid;grid-template-columns:1fr 1fr;
+  gap:60px;align-items:center;margin-top:64px;
+}
+.clause-types{display:flex;flex-direction:column;gap:12px;margin-top:32px}
+.ct-chip{
+  padding:16px 20px;
+  background:var(--card);border:1.5px solid var(--border);
+  border-radius:6px;cursor:none;
+  display:flex;align-items:center;gap:16px;
+  transition:all .25s;
+}
+.ct-chip:hover,.ct-chip.active{
+  border-color:var(--gold);background:rgba(184,135,63,.04);
+  transform:translateX(6px);
+}
+.ct-chip-ico{
+  width:38px;height:38px;border-radius:4px;
+  background:rgba(18,16,14,.05);
+  display:flex;align-items:center;justify-content:center;
+  font-size:.9rem;color:var(--ink2);flex-shrink:0;
+  transition:background .25s;
+}
+.ct-chip:hover .ct-chip-ico,.ct-chip.active .ct-chip-ico{background:rgba(184,135,63,.12);color:var(--gold)}
+.ct-chip-txt{flex:1}
+.ct-chip-name{font-size:.88rem;font-weight:600}
+.ct-chip-desc{font-size:.75rem;color:var(--muted);margin-top:2px}
+.ct-chip-badge{
+  font-size:.6rem;font-weight:700;letter-spacing:.8px;
+  text-transform:uppercase;padding:3px 8px;border-radius:2px;flex-shrink:0;
+}
+
+/* Gauge visual */
+.gauge-wrap{
+  background:var(--card);border:1px solid var(--border);
+  border-radius:8px;padding:36px;box-shadow:var(--shadow);
+}
+.gauge-title{font-size:.72rem;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);margin-bottom:24px}
+.gauge-svg-wrap{display:flex;justify-content:center;margin-bottom:24px}
+
+.gauge-metrics{display:flex;flex-direction:column;gap:10px}
+.gm-row{display:flex;align-items:center;gap:12px}
+.gm-label{font-size:.75rem;color:var(--muted);width:130px;flex-shrink:0}
+.gm-bar-wrap{flex:1;height:5px;background:rgba(18,16,14,.08);border-radius:3px;overflow:hidden}
+.gm-bar-fill{height:100%;border-radius:3px;transition:width .8s ease}
+.gm-val{font-size:.72rem;font-weight:700;color:var(--ink);width:30px;text-align:right}
+
+/* ════════════════════════════════════════
+   SECURITY WALL
+════════════════════════════════════════ */
+.sec-wall-grid{
+  display:grid;grid-template-columns:repeat(3,1fr);
+  gap:20px;margin-top:60px;
+}
+.sw-card{
+  padding:36px 28px;
+  border:1px solid var(--border);
+  border-radius:6px;background:var(--card);
+  transition:all .3s;position:relative;overflow:hidden;
+}
+.sw-card::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:3px;
+  background:transparent;transition:background .3s;
+}
+.sw-card:hover{transform:translateY(-4px);box-shadow:0 20px 50px rgba(18,16,14,.1)}
+.sw-card:hover::before{background:var(--gold)}
+.sw-ico{
+  width:44px;height:44px;border:1px solid var(--border);
+  border-radius:4px;display:flex;align-items:center;justify-content:center;
+  font-size:.95rem;color:var(--ink2);margin-bottom:20px;
+  transition:all .3s;
+}
+.sw-card:hover .sw-ico{border-color:var(--gold);color:var(--gold);background:rgba(184,135,63,.05)}
+.sw-title{font-size:.98rem;font-weight:700;margin-bottom:10px}
+.sw-desc{font-size:.83rem;color:var(--muted);line-height:1.72}
+.sw-badge{
+  display:inline-block;margin-top:14px;
+  font-size:.62rem;font-weight:700;letter-spacing:1px;text-transform:uppercase;
+  padding:4px 10px;border-radius:2px;
+  background:rgba(45,106,79,.1);color:var(--green);border:1px solid rgba(45,106,79,.15);
+}
+
+/* ════════════════════════════════════════
+   TESTIMONIALS — EDITORIAL LAYOUT
+════════════════════════════════════════ */
+.testi-layout{
+  display:grid;grid-template-columns:1.4fr 1fr 1fr;
+  gap:20px;margin-top:64px;align-items:start;
+}
+.testi-big{
+  background:var(--ink);color:var(--bg);
+  border-radius:8px;padding:44px;
+  display:flex;flex-direction:column;justify-content:space-between;
+  min-height:320px;
+}
+.testi-big .quote{
+  font-family:'Libre Baskerville',serif;
+  font-size:1.15rem;font-style:italic;line-height:1.7;
+  color:rgba(245,242,235,.85);flex:1;
+}
+.testi-big .quote-mark{
+  font-family:'Libre Baskerville',serif;
+  font-size:5rem;line-height:.6;color:var(--gold);
+  margin-bottom:16px;display:block;
+}
+.testi-small{
+  background:var(--card);border:1px solid var(--border);
+  border-radius:8px;padding:28px;
+}
+.t-stars{color:var(--gold);font-size:.65rem;margin-bottom:12px}
+.t-quote{font-size:.85rem;color:var(--ink2);line-height:1.7;font-style:italic;margin-bottom:20px}
+.t-author{display:flex;align-items:center;gap:10px}
+.t-av{
+  width:34px;height:34px;border-radius:50%;
+  background:rgba(18,16,14,.08);
+  display:flex;align-items:center;justify-content:center;
+  font-size:.72rem;font-weight:700;color:var(--ink);
+  flex-shrink:0;
+}
+.t-name{font-size:.82rem;font-weight:700}
+.t-role{font-size:.7rem;color:var(--muted)}
+.t-author-big{display:flex;align-items:center;gap:12px;margin-top:28px;padding-top:24px;border-top:1px solid rgba(245,242,235,.1)}
+.t-av-big{width:40px;height:40px;background:rgba(245,242,235,.1);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.78rem;font-weight:700;color:var(--bg)}
+.t-name-big{font-size:.88rem;font-weight:700;color:var(--bg)}
+.t-role-big{font-size:.72rem;color:rgba(245,242,235,.45)}
+
+/* ════════════════════════════════════════
+   PRICING
+════════════════════════════════════════ */
+.pricing-wrap{
+  display:grid;grid-template-columns:repeat(3,1fr);
+  gap:20px;margin-top:60px;
+}
+.pc{
+  background:var(--card);border:1.5px solid var(--border);
+  border-radius:6px;padding:36px 28px;
+  position:relative;transition:all .3s;
+}
+.pc:hover{transform:translateY(-4px);box-shadow:0 20px 60px rgba(18,16,14,.1)}
+.pc.star{
+  background:var(--ink);color:var(--bg);
+  border-color:var(--ink);
+  box-shadow:0 24px 60px rgba(18,16,14,.2);
+}
+.pc-pop{
+  position:absolute;top:-14px;left:50%;transform:translateX(-50%);
+  background:var(--gold);color:var(--ink);
+  font-size:.62rem;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;
+  padding:5px 16px;border-radius:2px;white-space:nowrap;
+}
+.pc-tier{font-size:.65rem;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin-bottom:18px}
+.pc.star .pc-tier{color:rgba(245,242,235,.4)}
+.pc-price{
+  font-family:'Libre Baskerville',serif;
+  font-size:2.8rem;font-weight:700;line-height:1;margin-bottom:6px;
+}
+.pc.star .pc-price{color:var(--bg)}
+.pc-price sub{font-size:1.1rem;color:var(--muted)}
+.pc-price span{font-size:.95rem;color:var(--muted)}
+.pc-desc{font-size:.8rem;color:var(--muted);margin-bottom:28px;line-height:1.6}
+.pc.star .pc-desc{color:rgba(245,242,235,.4)}
+.pc-div{border:none;border-top:1px solid var(--border);margin-bottom:24px}
+.pc.star .pc-div{border-color:rgba(255,255,255,.08)}
+.pc-feats{list-style:none;margin-bottom:32px;display:flex;flex-direction:column;gap:8px}
+.pc-feats li{font-size:.82rem;display:flex;align-items:center;gap:10px;color:var(--ink2)}
+.pc.star .pc-feats li{color:rgba(245,242,235,.75)}
+.pc-feats li i{font-size:.6rem;width:12px;flex-shrink:0}
+.pc-feats li.has i{color:var(--green)}
+.pc.star .pc-feats li.has i{color:#4ade80}
+.pc-feats li.no{color:rgba(18,16,14,.25)}
+.pc.star .pc-feats li.no{color:rgba(245,242,235,.2)}
+.pc-feats li.no i{color:rgba(18,16,14,.15)}
+.btn-pc{
+  width:100%;padding:13px;border-radius:3px;
+  font-family:'Outfit',sans-serif;font-size:.8rem;
+  font-weight:700;letter-spacing:.5px;cursor:none;transition:all .2s;
+}
+.btn-pc-dark{background:var(--ink);color:var(--bg);border:none}
+.btn-pc-dark:hover{background:var(--gold)}
+.btn-pc-out{background:none;border:1.5px solid var(--border);color:var(--ink2)}
+.btn-pc-out:hover{border-color:var(--ink);background:rgba(18,16,14,.03)}
+.btn-pc-gold{background:var(--gold);color:var(--ink);border:none}
+.btn-pc-gold:hover{background:var(--gold-lt)}
+
+/* ════════════════════════════════════════
+   FAQ
+════════════════════════════════════════ */
+.faq-grid{
+  display:grid;grid-template-columns:1fr 1fr;
+  gap:60px;margin-top:64px;align-items:start;
+}
+.faq-left{}
+.faq-left .sec-body{max-width:320px}
+.faq-contact{
+  margin-top:36px;padding:24px;
+  background:var(--bg2);border-radius:6px;
+  font-size:.83rem;
+}
+.faq-contact strong{display:block;margin-bottom:8px}
+.faq-contact a{color:var(--gold);text-decoration:none;font-weight:600}
+
+.faq-right{}
+.fq-item{border-top:1px solid var(--border);overflow:hidden}
+.fq-item:last-child{border-bottom:1px solid var(--border)}
+.fq-q{
+  width:100%;background:none;border:none;
+  padding:20px 0;display:flex;align-items:center;
+  justify-content:space-between;gap:20px;cursor:none;
+  font-family:'Outfit',sans-serif;font-size:.92rem;
+  font-weight:600;color:var(--ink);text-align:left;
+  transition:color .2s;
+}
+.fq-q:hover{color:var(--gold)}
+.fq-q i{color:var(--gold);font-size:.72rem;transition:transform .3s;flex-shrink:0}
+.fq-item.open .fq-q i{transform:rotate(45deg)}
+.fq-a{
+  max-height:0;overflow:hidden;
+  font-size:.85rem;color:var(--muted);line-height:1.75;
+  transition:max-height .4s ease,padding .3s;
+}
+.fq-item.open .fq-a{max-height:200px;padding-bottom:18px}
+
+/* ════════════════════════════════════════
+   BLOG STRIP
+════════════════════════════════════════ */
+.blog-grid{
+  display:grid;grid-template-columns:repeat(3,1fr);
+  gap:24px;margin-top:56px;
+}
+.blog-card{
+  background:var(--card);border:1px solid var(--border);
+  border-radius:6px;overflow:hidden;
+  transition:all .3s;cursor:none;
+}
+.blog-card:hover{transform:translateY(-4px);box-shadow:0 20px 50px rgba(18,16,14,.1)}
+.bc-img{
+  height:160px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:2.5rem;
+  position:relative;overflow:hidden;
+}
+.bc-body{padding:24px}
+.bc-tag{
+  font-size:.62rem;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;
+  color:var(--gold);margin-bottom:10px;
+}
+.bc-title{font-size:.92rem;font-weight:700;line-height:1.45;margin-bottom:10px;letter-spacing:-.2px}
+.bc-meta{font-size:.72rem;color:var(--muted);display:flex;align-items:center;gap:8px}
+.bc-meta span::after{content:'·';margin-left:8px}
+.bc-meta span:last-child::after{display:none}
+
+/* ════════════════════════════════════════
+   FINAL CTA
+════════════════════════════════════════ */
+.fcta{
+  background:var(--ink);
+  padding:140px 0;position:relative;overflow:hidden;text-align:center;
+}
+.fcta::before{
+  content:'';position:absolute;inset:0;
+  background:radial-gradient(ellipse at 50% 50%,rgba(184,135,63,.07) 0%,transparent 60%);
+}
+.fcta-inner{position:relative;z-index:2;max-width:1280px;margin:0 auto;padding:0 48px}
+.fcta-ey{font-size:.68rem;font-weight:700;letter-spacing:2.5px;text-transform:uppercase;color:var(--gold);margin-bottom:20px}
+.fcta-title{
+  font-family:'Libre Baskerville',serif;
+  font-size:clamp(2.5rem,5vw,4rem);font-weight:700;
+  line-height:1.05;letter-spacing:-1.5px;
+  color:var(--bg);margin-bottom:28px;
+}
+.fcta-title em{font-style:italic;color:var(--gold-lt)}
+.fcta-sub{font-size:.95rem;color:rgba(245,242,235,.5);max-width:480px;margin:0 auto 48px;line-height:1.75}
+.fcta-btns{display:flex;justify-content:center;gap:14px;flex-wrap:wrap}
+.fcta-note{font-size:.72rem;color:rgba(245,242,235,.3);margin-top:24px}
+
+/* ════════════════════════════════════════
+   FOOTER
+════════════════════════════════════════ */
+footer{
+  background:var(--bg);
+  border-top:1px solid var(--border);
+  padding:72px 0 36px;
+}
+.ft-inner{max-width:1280px;margin:0 auto;padding:0 48px}
+.ft-top{
+  display:grid;grid-template-columns:1.6fr 1fr 1fr 1fr 1fr;
+  gap:48px;padding-bottom:56px;border-bottom:1px solid var(--border);
+}
+.ft-brand-name{font-family:'Libre Baskerville',serif;font-size:1.3rem;font-weight:700;margin-bottom:10px}
+.ft-brand-desc{font-size:.8rem;color:var(--muted);line-height:1.7;max-width:220px;margin-bottom:24px}
+.ft-socials{display:flex;gap:8px}
+.ft-soc{
+  width:32px;height:32px;border:1px solid var(--border);border-radius:3px;
+  display:flex;align-items:center;justify-content:center;
+  color:var(--muted);font-size:.75rem;text-decoration:none;transition:all .2s;
+}
+.ft-soc:hover{border-color:var(--gold);color:var(--gold)}
+.ft-col-h{font-size:.65rem;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--ink);margin-bottom:18px}
+.ft-links{list-style:none;display:flex;flex-direction:column;gap:10px}
+.ft-links a{font-size:.82rem;color:var(--muted);text-decoration:none;transition:color .2s}
+.ft-links a:hover{color:var(--gold)}
+.ft-bottom{
+  display:flex;align-items:center;justify-content:space-between;
+  flex-wrap:wrap;gap:12px;padding-top:28px;
+}
+.ft-copy{font-size:.72rem;color:var(--muted)}
+.ft-badges{display:flex;gap:16px;align-items:center}
+.ft-badge{font-size:.68rem;color:var(--muted);display:flex;align-items:center;gap:5px}
+.ft-badge i{color:var(--gold);font-size:.65rem}
+
+/* ════════════════════════════════════════
+   SCROLL REVEAL
+════════════════════════════════════════ */
+.rv{opacity:0;transform:translateY(28px);transition:opacity .65s ease,transform .65s ease}
+.rv.vis{opacity:1;transform:translateY(0)}
+.rv.d1{transition-delay:.1s}.rv.d2{transition-delay:.2s}.rv.d3{transition-delay:.3s}
+
+/* ════════════════════════════════════════
+   RESPONSIVE
+════════════════════════════════════════ */
+@media(max-width:1024px){
+  .hero-main{grid-template-columns:1fr}
+  .scan-visual{display:none}
+  .hsb-inner{grid-template-columns:repeat(2,1fr)}
+  .compare-body,.compare-header{grid-template-columns:1fr}
+  .cb-left{border-right:none;border-bottom:1px solid var(--border)}
+  .ct-head,.ct-row{grid-template-columns:1fr 1fr 1fr 1fr;font-size:.72rem}
+  .demo-grid,.scanner-grid,.testi-layout,.pricing-wrap,.blog-grid,.faq-grid{grid-template-columns:1fr}
+  .ft-top{grid-template-columns:1fr 1fr}
+  .sec-wall-grid{grid-template-columns:1fr 1fr}
+  .nav-center{display:none}
+  .flt-1,.flt-2{display:none}
+}
+@media(max-width:600px){
+  .nav-wrap,.sec-inner,.hero-main,.hsb-inner,.lw-inner,.ft-inner,.demo-outer .sec-inner,.fcta-inner{padding-left:20px;padding-right:20px}
+  .hsb-inner{grid-template-columns:1fr 1fr}
+  .sec-wall-grid,.ct-head,.ct-row{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<div class="noise"></div>
+<div id="cur"></div>
+<div id="cur-r"></div>
+
+<!-- ══ NAV ══ -->
+<nav id="nav">
+  <div class="nav-wrap">
+    <a class="logo" href="#">
+      <div class="logo-mark">LE</div>
+      LegalEase<sup>&nbsp;AI</sup>
+    </a>
+    <div class="nav-center">
+      <a href="#hiw">Process</a>
+      <a href="#demo-sec">Live Demo</a>
+      <a href="#security">Security</a>
+      <a href="#pricing">Pricing</a>
+      <a href="#blog">Resources</a>
+    </div>
+    <div class="nav-right">
+      <button class="btn-n-ghost">Sign up</button>
+      <button class="btn-n-solid">Get Started Free →</button>
+    </div>
+  </div>
+</nav>
+
+<!-- ══ HERO ══ -->
+<header class="hero">
+  <div class="hero-backdrop-num">§</div>
+  <div class="hero-main">
+
+    <!-- Left -->
+    <div>
+      <div class="hero-eyebrow rv">
+        <span class="eyebrow-line"></span>
+        AI-Powered Legal Intelligence
+      </div>
+      <h1 class="h1 rv d1">
+        Stop Signing<br>
+        What You <span class="strike">Can't</span><br>
+        <em>Understand.</em>
+      </h1>
+      <p class="hero-sub rv d2">
+        LegalEase AI har legal document ko scan karta hai, risky clauses highlight karta hai, aur plain language mein samjhaata hai — seconds mein. Aur aapka data? Kabhi save nahi hota.
+      </p>
+      <div class="hero-ctas rv d2">
+        <button class="btn-hero-main">
+          <i class="fas fa-bolt"></i> Analyze Free Document
+        </button>
+        <button class="btn-hero-sec">Watch 90-sec Demo</button>
+      </div>
+      <div class="hero-trust rv d3">
+        <div class="trust-avatars">
+          <div class="trust-av">RK</div>
+          <div class="trust-av">SA</div>
+          <div class="trust-av">PM</div>
+          <div class="trust-av">VJ</div>
+          <div class="trust-av">+</div>
+        </div>
+        <div>
+          <div class="trust-stars">★★★★★</div>
+          <div style="margin-top:3px">Trusted by <strong>50,000+</strong> professionals</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right -->
+    <div class="scan-visual rv d2">
+      <div class="scan-card">
+        <div class="sc-top">
+          <div class="sc-dots">
+            <div class="sc-d" style="background:#ff5f57"></div>
+            <div class="sc-d" style="background:#febc2e"></div>
+            <div class="sc-d" style="background:#28c840"></div>
+          </div>
+          <div class="sc-filename">service_agreement_v3.pdf</div>
+          <div class="sc-live">Scanning</div>
+        </div>
+        <div class="sc-body">
+          <div class="scan-wrap">
+            <div class="scan-line"></div>
+            <div class="doc-text-block">
+              <span class="highlight">§4.1 Termination:</span> Either party may terminate<br>
+              this Agreement with <span class="flag">zero notice</span> if the other<br>
+              party is deemed in breach by <span class="flag">sole discretion</span><br>
+              of the terminating party...<br><br>
+              <span class="highlight">§7.3 Liability Cap:</span> Company's total liability<br>
+              shall not exceed <span class="highlight">₹500</span> regardless of damages...
+            </div>
+          </div>
+          <div class="risk-meter">
+            <div class="rm-label">
+              <span>Risk Assessment</span>
+              <span style="color:var(--gold);font-family:'JetBrains Mono',monospace">HIGH</span>
+            </div>
+            <div class="rm-bar"><div class="rm-fill"></div></div>
+            <div class="rm-tags">
+              <span class="rm-tag tag-flag">⚠ Unfair Termination</span>
+              <span class="rm-tag tag-flag">⚠ Liability Cap</span>
+              <span class="rm-tag tag-ok">✓ Payment Terms OK</span>
+              <span class="rm-tag tag-warn">~ IP Clause Review</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="flt flt-1">
+        <div class="flt-big">3.2s</div>
+        <div class="flt-lbl">Avg analysis time</div>
+      </div>
+      <div class="flt flt-2">
+        <div style="display:flex;align-items:center;gap:6px;color:var(--green);font-size:.7rem;font-weight:700">
+          <span style="width:6px;height:6px;background:var(--green);border-radius:50%;display:inline-block;animation:blink 1.5s infinite"></span>
+          Zero Data Retained
+        </div>
+        <div class="flt-lbl" style="margin-top:2px">Session-only processing</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Stats bar -->
+  <div class="hero-stats-bar">
+    <div class="hsb-inner">
+      <div class="hsb-item">
+        <div class="hsb-num"><span class="counter" data-target="52000">0</span><span class="unit">+</span></div>
+        <div class="hsb-lbl">Documents Analyzed</div>
+      </div>
+      <div class="hsb-item">
+        <div class="hsb-num"><span class="counter" data-target="98">0</span><span class="unit">%</span></div>
+        <div class="hsb-lbl">Accuracy Rate</div>
+      </div>
+      <div class="hsb-item">
+        <div class="hsb-num"><span class="counter" data-target="3">0</span><span class="unit">s</span></div>
+        <div class="hsb-lbl">Average Analysis Time</div>
+      </div>
+      <div class="hsb-item">
+        <div class="hsb-num"><span class="counter" data-target="0">0</span><span class="unit">ms</span></div>
+        <div class="hsb-lbl">Data Retained Post-Session</div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- ══ LOGO WALL ══ -->
+<div class="logowall">
+  <div class="lw-inner">
+    <div class="lw-label">Trusted by professionals at</div>
+    <div class="lw-logos">
+      <div class="lw-logo">Infosys Legal</div>
+      <div class="lw-logo">Nishith Desai</div>
+      <div class="lw-logo">Razorpay</div>
+      <div class="lw-logo">Zepto</div>
+      <div class="lw-logo">IndusLaw</div>
+      <div class="lw-logo">Meesho</div>
+      <div class="lw-logo">Lenskart</div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ BEFORE / AFTER ══ -->
+<section class="sec sec-white">
+  <div class="sec-inner">
+    <div class="rv">
+      <div class="sec-ey">Before & After</div>
+      <h2 class="sh">The difference is <em>night and day.</em></h2>
+      <p class="sec-body">Ek real NDA clause — pehle jaise tha, aur LegalEase ke baad kaise dikhta hai.</p>
+    </div>
+    <div class="compare-wrap rv d1">
+      <div class="compare-header">
+        <div class="ch-tab"><i class="fas fa-file-alt"></i> Original Legal Text</div>
+        <div class="ch-tab"><i class="fas fa-magic"></i> LegalEase Simplified</div>
+      </div>
+      <div class="compare-body">
+        <div class="cb-left">
+"The Receiving Party covenants and agrees that it shall hold all Confidential Information of the Disclosing Party in strict confidence and shall not disclose, divulge, reveal, report, publish, transfer or otherwise make available such Confidential Information to any third party without the prior written consent of the Disclosing Party, except to Receiving Party's employees, agents, contractors, or advisors who have a strict need to know such information solely for the purpose of evaluating or performing the purpose set forth in this Agreement and who are bound by confidentiality obligations at least as protective as those contained herein."
+        </div>
+        <div style="padding:36px 32px;background:rgba(45,106,79,.02)">
+          <div class="cb-item">
+            <div class="cb-ico ico-ok"><i class="fas fa-check"></i></div>
+            <span>Aap dono parties ki secret information bahar share nahi kar sakte kisi bhi third party ko.</span>
+          </div>
+          <div class="cb-item">
+            <div class="cb-ico ico-ok"><i class="fas fa-check"></i></div>
+            <span>Sirf un employees ko bataa sakte ho jinhe kaam ke liye genuinely zaroorat ho.</span>
+          </div>
+          <div class="cb-item">
+            <div class="cb-ico ico-warn"><i class="fas fa-exclamation"></i></div>
+            <span style="color:#92400e">Un employees ko bhi confidentiality agreement sign karana hoga — ek extra step hai.</span>
+          </div>
+          <div style="margin-top:8px">
+            <span class="cb-badge badge-risk-ok">✓ Standard Clause — Low Risk</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ HOW IT WORKS ══ -->
+<section id="hiw" class="sec sec-cream">
+  <div class="sec-inner">
+    <div class="rv" style="display:grid;grid-template-columns:1fr 1fr;gap:60px;align-items:end;margin-bottom:0">
+      <div>
+        <div class="sec-ey">The Process</div>
+        <h2 class="sh">Four steps to <em>complete clarity.</em></h2>
+      </div>
+      <p class="sec-body" style="margin-top:0;padding-bottom:8px">Koi technical knowledge nahi chahiye. Document upload karo, AI baaki sab sambhal lega — seconds mein.</p>
+    </div>
+    <div class="hiw-timeline">
+      <div class="hiw-row rv d1">
+        <div class="hiw-left"><div class="hiw-num">01</div></div>
+        <div class="hiw-right">
+          <div class="hiw-tag">Upload</div>
+          <div class="hiw-title">Drop Your Document</div>
+          <div class="hiw-desc">PDF, DOCX, ya plain text — koi bhi format. 50MB tak ka file support hai. Drag & drop ya paste karo directly.</div>
+          <div class="hiw-detail">Supported: <span class="dval">.pdf .docx .doc .txt</span> &nbsp;·&nbsp; Max size: <span class="dval">50MB</span> &nbsp;·&nbsp; Pages: <span class="dval">Unlimited (Pro)</span></div>
+        </div>
+      </div>
+      <div class="hiw-row rv d2">
+        <div class="hiw-left"><div class="hiw-num">02</div></div>
+        <div class="hiw-right">
+          <div class="hiw-tag">Privacy First</div>
+          <div class="hiw-title">PII Auto-Masking Runs</div>
+          <div class="hiw-desc">Processing shuru hone se pehle hi — naam, phone, email, Aadhaar-style IDs sab automatically <code style="background:rgba(184,135,63,.1);padding:1px 5px;border-radius:2px;font-size:.82em">###</code> se replace ho jaate hain. AI sirf masked version dekhta hai.</div>
+          <div class="hiw-detail">Input: <span class="dval">"Call Priya at 98765-43210"</span> → Output: <span class="dval">"Call ##### at ###########"</span></div>
+        </div>
+      </div>
+      <div class="hiw-row rv d3">
+        <div class="hiw-left"><div class="hiw-num">03</div></div>
+        <div class="hiw-right">
+          <div class="hiw-tag">AI Analysis</div>
+          <div class="hiw-title">Deep Legal Intelligence</div>
+          <div class="hiw-desc">Our fine-tuned model har clause identify karta hai, risk level assign karta hai, red flags highlight karta hai aur plain Hinglish mein explain karta hai — sab ek saath.</div>
+          <div class="hiw-detail">Detects: <span class="dval">Termination clauses · Liability caps · IP ownership · Non-compete · Hidden fees</span></div>
+        </div>
+      </div>
+      <div class="hiw-row rv">
+        <div class="hiw-left"><div class="hiw-num">04</div></div>
+        <div class="hiw-right">
+          <div class="hiw-tag">Understand & Decide</div>
+          <div class="hiw-title">Clear Report, Zero Jargon</div>
+          <div class="hiw-desc">Ek clean summary milti hai risk score ke saath — kya sign karna safe hai, kya negotiate karna chahiye, kya bilkul nahi chalna chahiye. Session khatam hote hi sab delete.</div>
+          <div class="hiw-detail">Report includes: <span class="dval">Risk score · Flagged clauses · Recommended actions · Plain summary</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ LIVE DEMO ══ -->
+<section id="demo-sec" class="demo-outer">
+  <div class="sec-inner">
+    <div class="rv">
+      <div class="sec-ey" style="color:var(--gold-lt);--gold:var(--gold-lt)">
+        <span style="width:24px;height:1.5px;background:var(--gold-lt);display:inline-block"></span>
+        Try It Now — Live
+      </div>
+      <h2 class="sh" style="color:var(--bg)">Paste any legal text.<br><em style="color:var(--gold-lt)">Watch it transform.</em></h2>
+      <p class="sec-body">Koi bhi clause — rent agreement, NDA, employment contract — paste karo aur real AI analysis dekho instantly.</p>
+    </div>
+    <div class="demo-grid rv d1">
+      <div class="demo-pane">
+        <div class="dp-head">
+          <i class="fas fa-file-code" style="color:#666;font-size:.8rem"></i>
+          <div class="dp-title">Legal Input</div>
+        </div>
+        <div class="dp-body">
+          <textarea id="ai-input" placeholder="Yahan koi bhi legal clause paste karo...
+
+Example: 'The Company reserves the right to terminate this agreement at any time without notice or cause, and the Employee shall have no claim for compensation or damages arising from such termination...'"></textarea>
+          <div class="demo-act">
+            <button class="btn-ai-go" id="aiBtn" onclick="runAnalysis()">
+              <i class="fas fa-bolt"></i> &nbsp;Analyze with AI
+            </button>
+            <button class="btn-ai-clr" onclick="clearAI()">Clear</button>
+          </div>
+        </div>
+      </div>
+      <div class="demo-pane">
+        <div class="dp-head">
+          <i class="fas fa-wand-magic-sparkles" style="color:var(--gold);font-size:.8rem"></i>
+          <div class="dp-title">AI Analysis</div>
+          <div class="dp-live" id="liveInd" style="display:none">Live</div>
+        </div>
+        <div class="dp-body">
+          <div id="ai-out">
+            <div class="out-ph">
+              <i class="fas fa-scale-balanced" style="color:#333"></i>
+              <span>Output yahan aayega</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ COMPARISON TABLE ══ -->
+<section class="sec sec-cream">
+  <div class="sec-inner">
+    <div class="rv">
+      <div class="sec-ey">Why LegalEase</div>
+      <h2 class="sh">Us vs. the <em>alternatives.</em></h2>
+      <p class="sec-body">Dekho kyun thousands of professionals lawyers ki jagah LegalEase choose kar rahe hain routine document review ke liye.</p>
+    </div>
+    <div class="cmp-table rv d1">
+      <div class="ct-head">
+        <div class="ct-hcell">Feature</div>
+        <div class="ct-hcell featured">LegalEase AI</div>
+        <div class="ct-hcell">Hire a Lawyer</div>
+        <div class="ct-hcell">Read it Yourself</div>
+      </div>
+      <div class="ct-row"><div class="ct-cell label">Speed of Analysis</div><div class="ct-cell featured"><span class="ct-yes"><i class="fas fa-check"></i> Under 30 seconds</span></div><div class="ct-cell"><span class="ct-partial">2–5 days</span></div><div class="ct-cell"><span class="ct-partial">Hours</span></div></div>
+      <div class="ct-row"><div class="ct-cell label">Cost</div><div class="ct-cell featured"><span class="ct-yes"><i class="fas fa-check"></i> ₹0–₹99/mo</span></div><div class="ct-cell"><span class="ct-no">₹5,000–₹50,000</span></div><div class="ct-cell"><span class="ct-yes">Free</span></div></div>
+      <div class="ct-row"><div class="ct-cell label">Understands Legal Jargon</div><div class="ct-cell featured"><span class="ct-yes"><i class="fas fa-check"></i> Yes, 98% accuracy</span></div><div class="ct-cell"><span class="ct-yes"><i class="fas fa-check"></i> Yes</span></div><div class="ct-cell"><span class="ct-no"><i class="fas fa-times"></i> Usually not</span></div></div>
+      <div class="ct-row"><div class="ct-cell label">PII / Privacy Protection</div><div class="ct-cell featured"><span class="ct-yes"><i class="fas fa-check"></i> Auto-masked</span></div><div class="ct-cell"><span class="ct-no"><i class="fas fa-times"></i> Lawyer sees all</span></div><div class="ct-cell"><span class="ct-yes"><i class="fas fa-check"></i> Local only</span></div></div>
+      <div class="ct-row"><div class="ct-cell label">Risk Flagging</div><div class="ct-cell featured"><span class="ct-yes"><i class="fas fa-check"></i> Automatic</span></div><div class="ct-cell"><span class="ct-yes"><i class="fas fa-check"></i> Manual</span></div><div class="ct-cell"><span class="ct-no"><i class="fas fa-times"></i> No</span></div></div>
+      <div class="ct-row"><div class="ct-cell label">Available 24/7</div><div class="ct-cell featured"><span class="ct-yes"><i class="fas fa-check"></i> Always</span></div><div class="ct-cell"><span class="ct-no"><i class="fas fa-times"></i> Business hours</span></div><div class="ct-cell"><span class="ct-yes"><i class="fas fa-check"></i> Yes</span></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ CLAUSE SCANNER ══ -->
+<section class="sec scanner-section">
+  <div class="sec-inner">
+    <div class="scanner-grid">
+      <div class="rv">
+        <div class="sec-ey">What We Scan</div>
+        <h2 class="sh">Every clause type,<br><em>covered.</em></h2>
+        <p class="sec-body">LegalEase 40+ types of legal clauses ko specifically identify karta hai — employment se lekar real estate tak.</p>
+        <div class="clause-types">
+          <div class="ct-chip active">
+            <div class="ct-chip-ico"><i class="fas fa-user-tie"></i></div>
+            <div class="ct-chip-txt">
+              <div class="ct-chip-name">Employment Contracts</div>
+              <div class="ct-chip-desc">Non-compete, termination, salary disputes</div>
+            </div>
+            <div class="ct-chip-badge badge-risk-ok">Common</div>
+          </div>
+          <div class="ct-chip">
+            <div class="ct-chip-ico"><i class="fas fa-home"></i></div>
+            <div class="ct-chip-txt">
+              <div class="ct-chip-name">Rental Agreements</div>
+              <div class="ct-chip-desc">Deposit traps, eviction clauses, maintenance</div>
+            </div>
+            <div class="ct-chip-badge tag-warn">Risky</div>
+          </div>
+          <div class="ct-chip">
+            <div class="ct-chip-ico"><i class="fas fa-handshake"></i></div>
+            <div class="ct-chip-txt">
+              <div class="ct-chip-name">NDAs & Confidentiality</div>
+              <div class="ct-chip-desc">Scope creep, perpetual clauses, penalties</div>
+            </div>
+            <div class="ct-chip-badge tag-flag">High Risk</div>
+          </div>
+          <div class="ct-chip">
+            <div class="ct-chip-ico"><i class="fas fa-code"></i></div>
+            <div class="ct-chip-txt">
+              <div class="ct-chip-name">SaaS & Service Agreements</div>
+              <div class="ct-chip-desc">Auto-renewal, data ownership, liability caps</div>
+            </div>
+            <div class="ct-chip-badge tag-warn">Review</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="rv d1">
+        <div class="gauge-wrap">
+          <div class="gauge-title">Risk Analysis Breakdown</div>
+          <div class="gauge-svg-wrap">
+            <svg width="200" height="110" viewBox="0 0 200 110">
+              <defs>
+                <linearGradient id="gGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" style="stop-color:#2d6a4f"/>
+                  <stop offset="50%" style="stop-color:#b8873f"/>
+                  <stop offset="100%" style="stop-color:#c0392b"/>
+                </linearGradient>
+              </defs>
+              <path d="M 20 100 A 80 80 0 0 1 180 100" fill="none" stroke="rgba(18,16,14,.08)" stroke-width="14" stroke-linecap="round"/>
+              <path d="M 20 100 A 80 80 0 0 1 180 100" fill="none" stroke="url(#gGrad)" stroke-width="14" stroke-linecap="round" stroke-dasharray="251" stroke-dashoffset="100" style="transition:stroke-dashoffset 1.5s ease"/>
+              <text x="100" y="88" text-anchor="middle" font-family="Libre Baskerville,serif" font-size="22" font-weight="700" fill="#12100e">62</text>
+              <text x="100" y="105" text-anchor="middle" font-family="Outfit,sans-serif" font-size="9" fill="#7a7267" font-weight="600" letter-spacing="1">MEDIUM RISK</text>
+              <text x="22" y="118" font-family="Outfit,sans-serif" font-size="8" fill="#2d6a4f" font-weight="700">LOW</text>
+              <text x="168" y="118" font-family="Outfit,sans-serif" font-size="8" fill="#c0392b" font-weight="700">HIGH</text>
+            </svg>
+          </div>
+          <div class="gauge-metrics">
+            <div class="gm-row">
+              <div class="gm-label">Termination Clause</div>
+              <div class="gm-bar-wrap"><div class="gm-bar-fill" style="width:85%;background:#c0392b"></div></div>
+              <div class="gm-val">85</div>
+            </div>
+            <div class="gm-row">
+              <div class="gm-label">IP Ownership</div>
+              <div class="gm-bar-wrap"><div class="gm-bar-fill" style="width:62%;background:var(--gold)"></div></div>
+              <div class="gm-val">62</div>
+            </div>
+            <div class="gm-row">
+              <div class="gm-label">Liability Cap</div>
+              <div class="gm-bar-wrap"><div class="gm-bar-fill" style="width:71%;background:#d97706"></div></div>
+              <div class="gm-val">71</div>
+            </div>
+            <div class="gm-row">
+              <div class="gm-label">Payment Terms</div>
+              <div class="gm-bar-wrap"><div class="gm-bar-fill" style="width:22%;background:var(--green)"></div></div>
+              <div class="gm-val">22</div>
+            </div>
+            <div class="gm-row">
+              <div class="gm-label">Confidentiality</div>
+              <div class="gm-bar-wrap"><div class="gm-bar-fill" style="width:38%;background:var(--green)"></div></div>
+              <div class="gm-val">38</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ SECURITY ══ -->
+<section id="security" class="sec sec-white">
+  <div class="sec-inner">
+    <div class="rv" style="display:grid;grid-template-columns:1fr 1fr;gap:60px;align-items:end;margin-bottom:56px">
+      <div>
+        <div class="sec-ey">Security Architecture</div>
+        <h2 class="sh">Privacy baked<br>into the <em>foundation.</em></h2>
+      </div>
+      <p class="sec-body" style="margin-top:0;padding-bottom:8px">LegalEase sirf ek product nahi — ek commitment hai ki aapki sensitive information kabhi compromise nahi hogi.</p>
+    </div>
+    <div class="sec-wall-grid">
+      <div class="sw-card rv">
+        <div class="sw-ico"><i class="fas fa-mask"></i></div>
+        <div class="sw-title">Automatic PII Masking</div>
+        <div class="sw-desc">Names, phone numbers, emails, IDs — sab kuch processing se pehle automatically detect aur mask ho jaata hai. AI sirf anonymized data dekhta hai.</div>
+        <div class="sw-badge">Active by Default</div>
+      </div>
+      <div class="sw-card rv d1">
+        <div class="sw-ico"><i class="fas fa-trash-can"></i></div>
+        <div class="sw-title">Zero Retention Policy</div>
+        <div class="sw-desc">Koi document, koi analysis, koi user data — hamare servers par kuch bhi store nahi hota. Session khatam hote hi RAM se bhi delete.</div>
+        <div class="sw-badge">Verified & Audited</div>
+      </div>
+      <div class="sw-card rv d2">
+        <div class="sw-ico"><i class="fas fa-lock"></i></div>
+        <div class="sw-title">TLS 1.3 Encryption</div>
+        <div class="sw-desc">Aapka data end-to-end encrypted channel se travel karta hai. Transit mein koi bhi — not even our engineers — data intercept nahi kar sakta.</div>
+        <div class="sw-badge">TLS 1.3 + AES-256</div>
+      </div>
+      <div class="sw-card rv d3">
+        <div class="sw-ico"><i class="fas fa-ban"></i></div>
+        <div class="sw-title">No AI Training on Your Data</div>
+        <div class="sw-desc">Aapke documents kabhi model training ke liye use nahi honge. Legal contracts confidential hote hain — aur humara system usi respect ko enforce karta hai.</div>
+        <div class="sw-badge">Contractually Guaranteed</div>
+      </div>
+      <div class="sw-card rv">
+        <div class="sw-ico"><i class="fas fa-shield-halved"></i></div>
+        <div class="sw-title">SOC 2 Type II Compliant</div>
+        <div class="sw-desc">Hamari security practices annually third-party audit hoti hain. SOC 2 Type II certification ensure karta hai ki hum industry standards se upar hain.</div>
+        <div class="sw-badge">SOC 2 · ISO 27001</div>
+      </div>
+      <div class="sw-card rv d1">
+        <div class="sw-ico"><i class="fas fa-eye-slash"></i></div>
+        <div class="sw-title">On-Premise Option</div>
+        <div class="sw-desc">Enterprise customers ke liye on-premise deployment available hai — aapka data aapke hi servers par process hoga, kabhi bahar nahi jaayega.</div>
+        <div class="sw-badge">Enterprise Only</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ TESTIMONIALS ══ -->
+<section class="sec sec-cream">
+  <div class="sec-inner">
+    <div class="rv">
+      <div class="sec-ey">Client Stories</div>
+      <h2 class="sh">Real people.<br><em>Real savings.</em></h2>
+    </div>
+    <div class="testi-layout">
+      <div class="testi-big rv d1">
+        <div>
+          <span class="quote-mark">"</span>
+          <div class="quote">Rent agreement mein ek clause tha jo basically bol raha tha landlord kabhi bhi 24 hours mein nikaal sakta hai — koi compensation nahi. LegalEase ne 40 seconds mein flag kar diya. Maine lawyer se confirm karaaya — woh sahi tha. Bachaaya hoga ₹2 lakh ka dispute.</div>
+        </div>
+        <div class="t-author-big">
+          <div class="t-av-big">RK</div>
+          <div>
+            <div class="t-name-big">Rohit Kumar</div>
+            <div class="t-role-big">Software Engineer, Pune</div>
+          </div>
+        </div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:20px">
+        <div class="testi-small rv d2">
+          <div class="t-stars">★★★★★</div>
+          <div class="t-quote">"Employment contract mein non-compete clause itna broad tha ki main apni field mein 3 saal kuch nahi kar sakta tha. LegalEase ne immediately red flag kiya."</div>
+          <div class="t-author">
+            <div class="t-av">SA</div>
+            <div><div class="t-name">Shreya Agarwal</div><div class="t-role">Lawyer, Delhi</div></div>
+          </div>
+        </div>
+        <div class="testi-small rv d3">
+          <div class="t-stars">★★★★★</div>
+          <div class="t-quote">"28 page SaaS privacy policy ko LegalEase ne 4 actionable points mein summarize kar diya. Accuracy remarkable thi — almost nothing missed."</div>
+          <div class="t-author">
+            <div class="t-av">PM</div>
+            <div><div class="t-name">Priya Mehta</div><div class="t-role">Product Manager, Bengaluru</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ PRICING ══ -->
+<section id="pricing" class="sec sec-white">
+  <div class="sec-inner">
+    <div class="rv" style="text-align:center;max-width:560px;margin:0 auto 60px">
+      <div class="sec-ey" style="justify-content:center">Pricing</div>
+      <h2 class="sh">Transparent pricing.<br><em>No surprises.</em></h2>
+      <p class="sec-body" style="max-width:400px;margin:12px auto 0">Free se shuru karo — credit card nahi chahiye.</p>
+    </div>
+    <div class="pricing-wrap">
+      <div class="pc rv d1">
+        <div class="pc-tier">Free</div>
+        <div class="pc-price"><sub>₹</sub>0<span>/mo</span></div>
+        <div class="pc-desc">Basic documents ke liye. No commitment.</div>
+        <hr class="pc-div">
+        <ul class="pc-feats">
+          <li class="has"><i class="fas fa-check"></i> 3 documents/month</li>
+          <li class="has"><i class="fas fa-check"></i> Plain language summary</li>
+          <li class="has"><i class="fas fa-check"></i> PII masking</li>
+          <li class="has"><i class="fas fa-check"></i> Up to 5 pages/doc</li>
+          <li class="no"><i class="fas fa-times"></i> Risk score & flags</li>
+          <li class="no"><i class="fas fa-times"></i> Clause comparison</li>
+          <li class="no"><i class="fas fa-times"></i> Export report</li>
+        </ul>
+        <button class="btn-pc btn-pc-out">Start Free →</button>
+      </div>
+      <div class="pc star rv d2">
+        <div class="pc-pop">Most Popular</div>
+        <div class="pc-tier">Pro</div>
+        <div class="pc-price"><sub>₹</sub>99<span>/mo</span></div>
+        <div class="pc-desc">Professionals aur freelancers ke liye.</div>
+        <hr class="pc-div">
+        <ul class="pc-feats">
+          <li class="has"><i class="fas fa-check"></i> 50 documents/month</li>
+          <li class="has"><i class="fas fa-check"></i> Plain language summary</li>
+          <li class="has"><i class="fas fa-check"></i> PII masking</li>
+          <li class="has"><i class="fas fa-check"></i> Unlimited page length</li>
+          <li class="has"><i class="fas fa-check"></i> Risk score & flags</li>
+          <li class="has"><i class="fas fa-check"></i> Clause comparison</li>
+          <li class="no"><i class="fas fa-times"></i> Export report (PDF)</li>
+        </ul>
+        <button class="btn-pc btn-pc-gold">Start 7-Day Trial</button>
+      </div>
+      <div class="pc rv d3">
+        <div class="pc-tier">Enterprise</div>
+        <div class="pc-price" style="font-size:2rem">Custom</div>
+        <div class="pc-desc">Law firms & large teams ke liye.</div>
+        <hr class="pc-div">
+        <ul class="pc-feats">
+          <li class="has"><i class="fas fa-check"></i> Unlimited documents</li>
+          <li class="has"><i class="fas fa-check"></i> White-label option</li>
+          <li class="has"><i class="fas fa-check"></i> On-premise deployment</li>
+          <li class="has"><i class="fas fa-check"></i> Custom AI fine-tuning</li>
+          <li class="has"><i class="fas fa-check"></i> Risk score & flags</li>
+          <li class="has"><i class="fas fa-check"></i> Clause comparison</li>
+          <li class="has"><i class="fas fa-check"></i> PDF export + API access</li>
+        </ul>
+        <button class="btn-pc btn-pc-dark">Contact Sales →</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ FAQ ══ -->
+<section class="sec sec-cream">
+  <div class="sec-inner">
+    <div class="faq-grid">
+      <div class="rv">
+        <div class="sec-ey">FAQ</div>
+        <h2 class="sh">Questions?<br><em>We've got answers.</em></h2>
+        <p class="sec-body">Jo bhi common doubt hai, neeche jawab hai. Aur agar nahi mila toh —</p>
+        <div class="faq-contact">
+          <strong>Directly poochho</strong>
+          Hum 24 ghante mein jawab dete hain: <a href="#">support@legalease.ai</a><br>
+          Ya <a href="#">live chat</a> pe aao — weekdays 9am–6pm IST
+        </div>
+      </div>
+      <div class="rv d1">
+        <div class="fq-item">
+          <button class="fq-q" onclick="toggleFq(this)">Kya mera document really save nahi hota?<i class="fas fa-plus"></i></button>
+          <div class="fq-a">Bilkul nahi. Processing sirf RAM mein hoti hai aur session khatam hone par purge ho jaata hai. Koi database write nahi hota. Aap network inspector se khud verify kar sakte ho — hamare pass zero server-side storage logs honge.</div>
+        </div>
+        <div class="fq-item">
+          <button class="fq-q" onclick="toggleFq(this)">AI kitna accurate hai?<i class="fas fa-plus"></i></button>
+          <div class="fq-a">Standard contract types mein 94-98% accuracy hai. Hamara model specifically Indian legal documents par fine-tuned hai. Lekin hum always recommend karte hain ki critical decisions ke liye ek qualified lawyer se bhi consult karo.</div>
+        </div>
+        <div class="fq-item">
+          <button class="fq-q" onclick="toggleFq(this)">Hindi ya regional language documents support hain?<i class="fas fa-plus"></i></button>
+          <div class="fq-a">Abhi English legal documents best results dete hain. Hindi beta support available hai lekin accuracy thodi lower hai. Full regional language support — Hindi, Marathi, Tamil — 2026 Q3 mein launch hoga.</div>
+        </div>
+        <div class="fq-item">
+          <button class="fq-q" onclick="toggleFq(this)">Free plan mein kitna kaam ho sakta hai?<i class="fas fa-plus"></i></button>
+          <div class="fq-a">Free plan mein 3 documents per month — upto 5 pages each — analyze kar sakte ho. Basic summary aur PII masking milti hai. Risk flagging aur advanced features Pro plan mein hain.</div>
+        </div>
+        <div class="fq-item">
+          <button class="fq-q" onclick="toggleFq(this)">Kya LegalEase lawyer ki jagah hai?<i class="fas fa-plus"></i></button>
+          <div class="fq-a">Nahi — aur hum yeh clearly kehte hain. LegalEase ek powerful tool hai jo aapko documents samajhne mein help karta hai. Lekin legal advice, court proceedings, ya high-stakes contracts ke liye qualified lawyer hi consulted karna chahiye.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ BLOG ══ -->
+<section id="blog" class="sec sec-white">
+  <div class="sec-inner">
+    <div class="rv" style="display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:0;flex-wrap:wrap;gap:20px">
+      <div>
+        <div class="sec-ey">Resources</div>
+        <h2 class="sh">Learn before<br>you <em>sign.</em></h2>
+      </div>
+      <a href="#" style="font-size:.82rem;font-weight:700;color:var(--gold);text-decoration:none;letter-spacing:.3px">All Articles →</a>
+    </div>
+    <div class="blog-grid">
+      <div class="blog-card rv d1">
+        <div class="bc-img" style="background:linear-gradient(135deg,#f5f2eb,#e8e4d8)">📑</div>
+        <div class="bc-body">
+          <div class="bc-tag">Contract Law</div>
+          <div class="bc-title">5 Clauses Every Employment Contract Mein Hoti Hain Jo Aap Miss Karte Ho</div>
+          <div class="bc-meta"><span>Legal Team</span><span>8 min read</span></div>
+        </div>
+      </div>
+      <div class="blog-card rv d2">
+        <div class="bc-img" style="background:linear-gradient(135deg,#fef9ec,#fdf0d5)">🏠</div>
+        <div class="bc-body">
+          <div class="bc-tag">Real Estate</div>
+          <div class="bc-title">Rent Agreement Ki Ye 3 Lines Aapko ₹50,000 Ka Nuksan De Sakti Hain</div>
+          <div class="bc-meta"><span>Priya Sharma</span><span>6 min read</span></div>
+        </div>
+      </div>
+      <div class="blog-card rv d3">
+        <div class="bc-img" style="background:linear-gradient(135deg,#f0f4f0,#e4ede6)">🤝</div>
+        <div class="bc-body">
+          <div class="bc-tag">NDA Guide</div>
+          <div class="bc-title">NDA Sign Karne Se Pehle In 7 Cheezein Check Karo — Warna Pachtaoge</div>
+          <div class="bc-meta"><span>Arjun Nair</span><span>10 min read</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ FINAL CTA ══ -->
+<section class="fcta">
+  <div class="fcta-inner">
+    <div class="fcta-ey rv">The Last Line of Defence</div>
+    <h2 class="fcta-title rv d1">
+      One Missed Clause.<br>
+      <em>One Big Regret.</em>
+    </h2>
+    <p class="fcta-sub rv d2">Aaj 50,000+ professionals LegalEase use kar ke confidently sign karte hain. Kal se aap bhi.</p>
+    <div class="fcta-btns rv d3">
+      <button class="btn-hero-main" style="font-size:.88rem;padding:15px 40px">
+        <i class="fas fa-bolt"></i> Analyze Free — No Signup
+      </button>
+      <button class="btn-hero-sec" style="background:rgba(255,255,255,.05);border-color:rgba(255,255,255,.15);color:rgba(245,242,235,.7)">
+        View Pricing
+      </button>
+    </div>
+    <div class="fcta-note rv d3">Credit card nahi chahiye · 3 documents free · Under 30 seconds</div>
+  </div>
+</section>
+
+<!-- ══ FOOTER ══ -->
+<footer>
+  <div class="ft-inner">
+    <div class="ft-top">
+      <div>
+        <div class="ft-brand-name">LegalEase<span style="color:var(--gold)">.</span>AI</div>
+        <div class="ft-brand-desc">AI-powered legal document analysis with privacy at its core. Understand before you sign.</div>
+        <div class="ft-socials">
+          <a href="#" class="ft-soc"><i class="fab fa-twitter"></i></a>
+          <a href="#" class="ft-soc"><i class="fab fa-linkedin"></i></a>
+          <a href="#" class="ft-soc"><i class="fab fa-instagram"></i></a>
+          <a href="#" class="ft-soc"><i class="fab fa-github"></i></a>
+        </div>
+      </div>
+      <div>
+        <div class="ft-col-h">Product</div>
+        <ul class="ft-links">
+          <li><a href="#">Features</a></li>
+          <li><a href="#">Live Demo</a></li>
+          <li><a href="#">Pricing</a></li>
+          <li><a href="#">API Access</a></li>
+          <li><a href="#">Changelog</a></li>
+        </ul>
+      </div>
+      <div>
+        <div class="ft-col-h">Company</div>
+        <ul class="ft-links">
+          <li><a href="#">About Us</a></li>
+          <li><a href="#">Blog</a></li>
+          <li><a href="#">Careers</a></li>
+          <li><a href="#">Press Kit</a></li>
+          <li><a href="#">Contact</a></li>
+        </ul>
+      </div>
+      <div>
+        <div class="ft-col-h">Legal</div>
+        <ul class="ft-links">
+          <li><a href="#">Privacy Policy</a></li>
+          <li><a href="#">Terms of Service</a></li>
+          <li><a href="#">Security</a></li>
+          <li><a href="#">Cookie Policy</a></li>
+        </ul>
+      </div>
+      <div>
+        <div class="ft-col-h">Document Types</div>
+        <ul class="ft-links">
+          <li><a href="#">NDAs</a></li>
+          <li><a href="#">Employment</a></li>
+          <li><a href="#">Rental Agreements</a></li>
+          <li><a href="#">SaaS Contracts</a></li>
+          <li><a href="#">Privacy Policies</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="ft-bottom">
+      <div class="ft-copy">© 2026 LegalEase AI Technologies Pvt. Ltd. All rights reserved. · Made with ♥ in India</div>
+      <div class="ft-badges">
+        <div class="ft-badge"><i class="fas fa-shield-halved"></i> SOC 2 Type II</div>
+        <div class="ft-badge"><i class="fas fa-lock"></i> ISO 27001</div>
+        <div class="ft-badge"><i class="fas fa-leaf"></i> GDPR Compliant</div>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script>
+/* ── Cursor ── */
+let mx=0,my=0,rx=0,ry=0;
+const cur=document.getElementById('cur'),curR=document.getElementById('cur-r');
+document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;cur.style.left=mx+'px';cur.style.top=my+'px'});
+(function loop(){rx+=(mx-rx)*.1;ry+=(my-ry)*.1;curR.style.left=rx+'px';curR.style.top=ry+'px';requestAnimationFrame(loop)})();
+document.querySelectorAll('button,a,.ct-chip,.blog-card').forEach(el=>{
+  el.addEventListener('mouseenter',()=>document.body.classList.add('ch'));
+  el.addEventListener('mouseleave',()=>document.body.classList.remove('ch'));
+});
+
+/* ── Navbar ── */
+window.addEventListener('scroll',()=>document.getElementById('nav').classList.toggle('scrolled',scrollY>40));
+
+/* ── Scroll Reveal ── */
+const obs=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting)e.target.classList.add('vis')}),{threshold:.08});
+document.querySelectorAll('.rv').forEach(el=>obs.observe(el));
+
+/* ── Counter ── */
+const cObs=new IntersectionObserver(entries=>{
+  entries.forEach(e=>{
+    if(e.isIntersecting){
+      const el=e.target,target=+el.dataset.target,dur=1800;
+      const start=Date.now();
+      (function tick(){
+        const p=Math.min((Date.now()-start)/dur,1);
+        const ease=1-Math.pow(1-p,3);
+        el.textContent=Math.round(ease*target).toLocaleString('en-IN');
+        if(p<1)requestAnimationFrame(tick);
+      })();
+      cObs.unobserve(el);
+    }
+  });
+},{threshold:.5});
+document.querySelectorAll('.counter').forEach(el=>cObs.observe(el));
+
+/* ── FAQ ── */
+function toggleFq(btn){
+  const item=btn.closest('.fq-item'),was=item.classList.contains('open');
+  document.querySelectorAll('.fq-item').forEach(i=>i.classList.remove('open'));
+  if(!was)item.classList.add('open');
+}
+
+/* ── Clause chips ── */
+document.querySelectorAll('.ct-chip').forEach(c=>{
+  c.addEventListener('click',()=>{
+    document.querySelectorAll('.ct-chip').forEach(x=>x.classList.remove('active'));
+    c.classList.add('active');
+  });
+});
+
+/* ── LIVE AI DEMO ── */
+async function runAnalysis(){
+  const txt=document.getElementById('ai-input').value.trim();
+  if(!txt)return;
+  const btn=document.getElementById('aiBtn'),out=document.getElementById('ai-out'),ind=document.getElementById('liveInd');
+  btn.disabled=true;btn.innerHTML='<i class="fas fa-spinner fa-spin"></i> &nbsp;Analyzing...';
+  ind.style.display='flex';
+  out.innerHTML=`<div class="thinking"><span></span><span></span><span></span></div><div style="font-size:.72rem;color:#555;margin-top:4px">AI clause decode kar raha hai...</div>`;
+
+  try{
+    const res=await fetch("https://api.anthropic.com/v1/messages",{
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({
+        model:"claude-sonnet-4-20250514",max_tokens:1000,
+        messages:[{role:"user",content:`You are LegalEase AI. Analyze this legal text. Respond ONLY in valid JSON (no markdown, no backticks, no extra text):
+{
+  "summary": "2-3 sentence plain explanation in Hinglish",
+  "keyPoints": ["point 1 in Hinglish", "point 2", "point 3"],
+  "riskLevel": "low|medium|high",
+  "riskScore": 0-100,
+  "riskReason": "one line in Hinglish",
+  "redFlags": ["flag if any, else empty array"],
+  "actionAdvice": "one line recommendation in Hinglish"
+}
+
+Legal text: "${txt.substring(0,1500)}"`}]
+      })
+    });
+    const data=await res.json();
+    const raw=data.content?.map(i=>i.text||'').join('')||'';
+    let p;
+    try{p=JSON.parse(raw.replace(/```json|```/g,'').trim())}catch{throw new Error('Parse error')}
+
+    const rc=p.riskLevel==='high'?'rp-high':p.riskLevel==='medium'?'rp-med':'rp-low';
+    const ri=p.riskLevel==='high'?'⚠':p.riskLevel==='medium'?'~':'✓';
+
+    let html=`
+    <div style="margin-bottom:16px;padding-bottom:16px;border-bottom:1px solid rgba(255,255,255,.06)">
+      <div style="font-size:.65rem;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:#555;margin-bottom:8px">Summary</div>
+      <div style="font-size:.87rem;color:#ccc;line-height:1.7">${p.summary}</div>
+      <span class="risk-pill ${rc}" style="margin-top:10px">${ri} ${p.riskLevel.toUpperCase()} RISK (${p.riskScore||'?'}/100) — ${p.riskReason}</span>
+    </div>
+    <div style="font-size:.65rem;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:#555;margin-bottom:10px">Key Points</div>`;
+
+    p.keyPoints?.forEach((pt,i)=>{
+      html+=`<div class="o-item" style="animation-delay:${i*.1}s"><div class="o-ico o-ok"><i class="fas fa-check"></i></div><span>${pt}</span></div>`;
+    });
+    if(p.redFlags?.length&&p.redFlags[0]){
+      html+=`<div style="margin-top:14px;font-size:.65rem;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:#f87171;margin-bottom:8px">⚠ Red Flags</div>`;
+      p.redFlags.forEach(f=>{html+=`<div class="o-item"><div class="o-ico o-bad"><i class="fas fa-exclamation"></i></div><span style="color:#fca5a5">${f}</span></div>`});
+    }
+    if(p.actionAdvice){
+      html+=`<div style="margin-top:14px;padding:12px 16px;background:rgba(184,135,63,.08);border:1px solid rgba(184,135,63,.15);border-radius:4px;font-size:.8rem;color:#c8a850"><i class="fas fa-lightbulb" style="margin-right:8px"></i>${p.actionAdvice}</div>`;
+    }
+    out.innerHTML=html;
+  }catch(err){
+    out.innerHTML=`<div style="color:#f87171;font-size:.83rem;padding:16px 0"><i class="fas fa-exclamation-triangle"></i> Analysis failed. Try again.<br><span style="color:#555;font-size:.72rem;margin-top:4px;display:block">${err.message}</span></div>`;
+  }
+  btn.disabled=false;btn.innerHTML='<i class="fas fa-bolt"></i> &nbsp;Analyze with AI';
+}
+
+function clearAI(){
+  document.getElementById('ai-input').value='';
+  document.getElementById('liveInd').style.display='none';
+  document.getElementById('ai-out').innerHTML=`<div class="out-ph"><i class="fas fa-scale-balanced" style="color:#333"></i><span>Output yahan aayega</span></div>`;
+}
+</script>
+</body>
+</html>
