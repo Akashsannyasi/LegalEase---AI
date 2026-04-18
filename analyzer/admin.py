@@ -1,7 +1,12 @@
 from django.contrib import admin
-from home.models import home
-Class homePage(admin.ModelAdmin):
-    list_display('home_icon ','home_title','home_file')
-admin.site.register(home,homePage)
+from .models import Folder, Analysis
 
-# Register your models here.
+
+@admin.register(Folder)
+class FolderAdmin(admin.ModelAdmin):
+    list_display = ["name", "user", "created_at"]
+
+
+@admin.register(Analysis)
+class AnalysisAdmin(admin.ModelAdmin):
+    list_display = ["filename", "user", "risk_level", "created_at"]
